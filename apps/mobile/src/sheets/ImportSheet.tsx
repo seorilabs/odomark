@@ -56,6 +56,12 @@ export function ImportSheet() {
   const defaults = useMemo(() => regionDefaults(getLocales()[0]?.regionCode ?? null), []);
   const [currency, setCurrency] = useState(vehicle?.currency ?? defaults.currency);
   const vehicles = state.vehicles.filter((v) => !v.archived);
+  // A dry run against the chosen vehicle, so the button counts only records that are new there.
+  const duplicates = useMemo(() => {
+    if (!preview || !units || target === "new") return 0;
+    const adjusted: ImportPreview = { ...preview, vehicle: { ...preview.vehicle, ...units } };
+    return mergeImport(state, adjusted, { kind: "existing", vehicleId: target }, () => "", today).duplicates;
+  }, [preview, units, target, state, today]);
 
   function showPreview(next: ImportPreview, fileName: string) {
     setPreview(next);
@@ -234,7 +240,8 @@ export function ImportSheet() {
       />
     );
   } else if (step === "preview" && preview && units) {
-    const total = preview.fuel.length + preview.services.length + preview.expenses.length;
+    const found = preview.fuel.length + preview.services.length + preview.expenses.length;
+    const total = found - duplicates;
     const n = preview.notices;
     const notices = [
       n.incomeSkipped > 0 ? t("import.noticeIncome", { count: n.incomeSkipped }) : null,
@@ -253,6 +260,30 @@ export function ImportSheet() {
           <Text style={[TYPE.body, { color: p.text }]}>{t("import.countServices", { count: preview.services.length })}</Text>
           <Text style={[TYPE.body, { color: p.text }]}>{t("import.countExpenses", { count: preview.expenses.length })}</Text>
         </Card>
+        <SectionLabel>{t("import.target")}</SectionLabel>
+        <ChipRow wrap>
+          <Chip label={t("import.newVehicle")} selected={target === "new"} onPress={() => setTarget("new")} testID="import-target-new" />
+          {vehicles.map((v) => (
+            <Chip key={v.id} label={v.name} selected={target === v.id} onPress={() => setTarget(v.id)} testID={`import-target-${v.id}`} />
+          ))}
+        </ChipRow>
+        {target === "new" ? (
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <TextField label={t("vehicle.name")} value={newName} onChangeText={setNewName} maxLength={40} testID="import-name" />
+            </View>
+            <View style={{ width: 110 }}>
+              <TextField label={t("vehicle.currency")} value={currency} onChangeText={(v) => setCurrency(v.toUpperCase())} maxLength={3} autoCapitalize="characters" testID="import-currency" />
+            </View>
+          </View>
+        ) : converts ? (
+          <Text style={[TYPE.caption, { color: p.textMuted }]}>{t("import.convertNote")}</Text>
+        ) : null}
+        {duplicates > 0 ? (
+          <Text style={[TYPE.caption, { color: p.textMuted }]} testID="import-duplicates">
+            {t("import.duplicatesNote", { count: duplicates })}
+          </Text>
+        ) : null}
         {preview.skipped.length > 0 ? (
           <Card testID="import-skipped">
             <Text style={[TYPE.body, { color: p.soon, fontWeight: "700" }]}>{t("import.skipped", { count: preview.skipped.length })}</Text>
@@ -280,26 +311,7 @@ export function ImportSheet() {
           <ChoiceGroup label={t("vehicle.economyUnit")} options={ECONOMY_UNITS} value={units.economyUnit} onChange={(v) => setUnits({ ...units, economyUnit: v })} labelOf={(v) => economyLabel(v, t)} testID="import-economy" />
         ) : null}
 
-        <SectionLabel>{t("import.target")}</SectionLabel>
-        <ChipRow wrap>
-          <Chip label={t("import.newVehicle")} selected={target === "new"} onPress={() => setTarget("new")} testID="import-target-new" />
-          {vehicles.map((v) => (
-            <Chip key={v.id} label={v.name} selected={target === v.id} onPress={() => setTarget(v.id)} testID={`import-target-${v.id}`} />
-          ))}
-        </ChipRow>
-        {target === "new" ? (
-          <View style={styles.row}>
-            <View style={styles.flex}>
-              <TextField label={t("vehicle.name")} value={newName} onChangeText={setNewName} maxLength={40} testID="import-name" />
-            </View>
-            <View style={{ width: 110 }}>
-              <TextField label={t("vehicle.currency")} value={currency} onChangeText={(v) => setCurrency(v.toUpperCase())} maxLength={3} autoCapitalize="characters" testID="import-currency" />
-            </View>
-          </View>
-        ) : converts ? (
-          <Text style={[TYPE.caption, { color: p.textMuted }]}>{t("import.convertNote")}</Text>
-        ) : null}
-        {total === 0 ? <Text style={[TYPE.body, { color: p.overdue }]}>{t("import.nothing")}</Text> : null}
+        {found === 0 ? <Text style={[TYPE.body, { color: p.overdue }]}>{t("import.nothing")}</Text> : null}
       </>
     );
     footer = (

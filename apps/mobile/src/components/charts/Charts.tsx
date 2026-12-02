@@ -26,27 +26,29 @@ function niceRange(values: number[]): [number, number] {
  * Economy per full-to-full segment. The summary sentence is the accessible version of the chart.
  */
 /**
- * Axis labels that don't collide: always the first and last, then any in between that keep a
- * gap from both neighbours. Widths are estimated from the label length, which is close enough
- * for short dates in every supported script.
+ * Axis labels that don't collide. `priority` labels go first, then the first and last, then any
+ * in between that fit. Widths are estimated from the label length, which is close enough for
+ * short dates in every supported script. `x` is where each label is drawn: with `anchoredEnds`
+ * the first label starts there and the last ends there; otherwise every label is centred on it.
  */
-function pickAxisLabels(labels: string[], x: (i: number) => number, plotWidth: number): Set<number> {
+function pickAxisLabels(labels: string[], x: (i: number) => number, plotWidth: number, anchoredEnds = true, priority: number[] = []): Set<number> {
   const shown = new Set<number>();
   if (labels.length === 0 || plotWidth <= 0) return shown;
-  const half = (i: number) => ((labels[i]?.length ?? 0) * LABEL_SIZE * 0.62) / 2 + 6;
   const last = labels.length - 1;
-  shown.add(0);
-  if (last === 0) return shown;
-  // First and last are anchored at the edges, so they extend inward by their full width.
-  const right = (i: number) => (i === 0 ? x(0) + half(0) * 2 : x(i) + half(i));
-  const leftEdge = (i: number) => (i === last ? x(last) - half(last) * 2 : x(i) - half(i));
-  if (leftEdge(last) >= right(0)) shown.add(last);
-  let prev = 0;
-  for (let i = 1; i < last; i++) {
-    if (leftEdge(i) >= right(prev) && (!shown.has(last) || right(i) <= leftEdge(last))) {
-      shown.add(i);
-      prev = i;
-    }
+  const span = (i: number): [number, number] => {
+    const w = (labels[i]?.length ?? 0) * LABEL_SIZE * 0.62 + 12;
+    if (anchoredEnds && i === 0) return [x(0), x(0) + w];
+    if (anchoredEnds && i === last) return [x(last) - w, x(last)];
+    return [x(i) - w / 2, x(i) + w / 2];
+  };
+  const taken: Array<[number, number]> = [];
+  const middle = Array.from({ length: Math.max(0, last - 1) }, (_, k) => k + 1);
+  for (const i of [...priority, 0, last, ...middle]) {
+    if (i < 0 || i > last || shown.has(i)) continue;
+    const [a, b] = span(i);
+    if (taken.some(([c, d]) => a < d && c < b)) continue;
+    shown.add(i);
+    taken.push([a, b]);
   }
   return shown;
 }
@@ -162,12 +164,19 @@ export function StackedBars({
   const barWidth = Math.min(28, slot * 0.6);
   const scale = (v: number) => (v / max) * (height - top - bottom);
   const maxIndex = totals.indexOf(Math.max(...totals));
-  const shownLabels = pickAxisLabels(bars.map((b) => b.label), (i) => slot * i + slot / 2, width);
   // Centred labels on the first and last bar are pulled in so they are never clipped.
   const labelX = (cx: number, label: string) => {
     const half = (label.length * LABEL_SIZE * 0.62) / 2;
     return Math.min(Math.max(cx, half), width - half);
   };
+  // The tallest bar carries the amount, so its month is labelled first.
+  const shownLabels = pickAxisLabels(
+    bars.map((b) => b.label),
+    (i) => labelX(slot * i + slot / 2, bars[i]!.label),
+    width,
+    false,
+    totals[maxIndex]! > 0 ? [maxIndex] : [],
+  );
 
   return (
     <View testID={testID}>

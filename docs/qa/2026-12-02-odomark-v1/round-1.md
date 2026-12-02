@@ -116,4 +116,55 @@
 - 11. 범용 CSV 열 지정 화면의 선택 칩 가시성: 자동 지정 결과와 미리보기 건수로 반영 전에 확인할 수 있다. 다음 개선 후보로 남긴다.
 - 14. 광고 동의가 없을 때 이력서 확인창 문구: 실제로는 광고 없이 문서가 만들어져 사용자가 손해 보지 않는다. 다음 개선 후보로 남긴다.
 
-검수자 재확인: (검수자가 적는다)
+검수자 재확인:
+
+- 시작·종료 시각·실제 후보 SHA: 2026-12-02T16:46:05Z ~ 2026-12-02T16:56:01Z, `d5e9b739b22308663f8eafce05b416cdc136ef6b` (작업 트리 clean, 서버 `http://localhost:8091`)
+- 방법: 1회차와 같은 검수자 스크립트로 1~9번 여정을 새 후보에서 처음부터 다시 실행했다(빈 저장소 → 차량 2대 → 주유 13건 → 정비·비용 → 정비 예정 → History → Stats → 가져오기 → 백업·복원·전체 삭제). 의도적으로 바뀐 단계만 고쳤다. 예를 들어 오류가 보일 때는 Save 비활성 여부를 먼저 읽고 손가락처럼 좌표를 눌러 저장되지 않는지 확인했다. 증거는 `scratchpad/qa/round-1/recheck/`(`scripts/`, `shots/`, `dumps/`, `logs/`)에 있고, 아래 파일 이름은 이 폴더 기준이다. 브라우저 콘솔 오류는 0건이다.
+
+| 문제 | 재확인 결과·증거 | 판정 |
+|---|---|---|
+| 1. 알림 거부 안내 (주요) | `?notify=denied`에서 새 규칙을 Notify me 켠 채 저장하면 "Notifications are off for Odomark. Turn them on in system settings; the reminder still shows on the Garage screen." 토스트가 뜬다. 5초 뒤에도 남아 있고 8초 뒤 사라진다. 같은 세션에서 그 규칙을 다시 열거나 새 규칙 시트를 열면 스위치를 건드리지 않아도 안내가 바로 보인다. 권한을 아직 묻지 않은 첫 시트에는 안내가 없는데, 거부된 적이 없으므로 맞다. 360x640 다크에서도 같다. 증거: `shots/05-denied-after-save.png`, `shots/05-denied-edit-open-message.png`, `shots/05-denied-new-sheet-open-message.png`, `shots/05-denied-after-save-dark-360.png`, `dumps/s05-observations.json`(`denied_*`) | 통과 |
+| 2. History 차량 칩 늘어짐 (주요) | 차량 칩 높이 40pt, 필터 줄 y=108이다. 390x844 라이트·다크에서 기록 6~7행, 360x640 라이트·다크에서 3~4행이 완전히 보인다(1회차 320pt·1.5행). Garage·Stats 칩도 40pt로 그대로다. 증거: `shots/06-history-camry-390-light.png`, `shots/06-history-camry-360-light.png`, `shots/06-history-camry-390-dark.png`, `shots/06-history-camry-360-dark.png`, `shots/06-history-golf-*.png`, `dumps/s06-observations.json`(`layout_*`) | 통과 |
+| 3. 연비 빈 상태 문구 | 가득 주유 2건(구간 1개)인 Camry에서 점 1개, 평균선, 값 축이 있는 차트가 나온다. 가득 주유가 없는 Golf만 "Economy needs two full-tank fill-ups"를 보여 Garage와 모순이 없다. 증거: `shots/07-stats-empty-camry-one-tank.png`, `shots/07-stats-empty-golf.png` | 통과 |
+| 4. 재가져오기 중복 | 같은 Fuelio 파일을 다시 골라 대상을 건드리지 않고 반영하면 "Imported 0 records. 8 were already here and were skipped."가 뜨고 차량·기록 수가 그대로다(1회차는 차량 1대, 기록 8건 중복). 기본 대상은 Test Roadster로 선택되어 있다. 첫 가져오기는 New vehicle 그대로다. 증거: `shots/08b-reimport-default-target-visible.png`, `dumps/s08-observations.json`(`reimport_default_*`), `dumps/s08b-observations.json` | 통과 |
+| 5. 이후 기록보다 큰 주행거리 | Golf에 2026-06-01, 32,100 km를 넣으면 "Higher than a later reading (22,100 km)"가 뜨고 Save가 비활성된다. 눌러도 저장 0건이다. 21,900 km로 고치면 저장된다. 정비 시트(Camry 2026-10-10, 47,000 mi)도 "Higher than a later reading (45,560 mi)"와 저장 0건이다. 증거: `shots/03b-backdated-high-odometer-warning.png`, `shots/03b-service-higher-than-next.png`, `dumps/s03b-observations.json` | 통과 |
+| 6. 연비 차트 값 축 | 위·아래 격자선에 값 라벨이 붙는다(Camry 35.5 / 27.3 mpg (US), Golf 7.3 / 5.5 L/100 km). 31.3 → 31.5 차이가 거의 수평으로 보여 급경사 착시가 없어졌다. 라벨은 평균선, 점, 날짜 축과 겹치지 않는다(390, 360, 다크). 증거: `shots/07-economy-chart-camry-all.png`, `shots/07-economy-chart-golf-all.png`, `shots/07-stats-camry-360x640-costs.png`, `shots/07-stats-camry-dark.png` | 통과 |
+| 7. 오류 중 Save 활성 | 직전보다 낮은 주행거리를 넣고 음수·문자를 넣자마자 Save가 비활성되고(`lower_odo_disabled_before_tap`, `negative_disabled_before_tap` = true), 눌러도 저장 0건이다. 빈 시트에서 첫 Save는 눌러져 Required를 보이고, 고친 뒤에는 다시 활성된다. 증거: `shots/03-err-lower-odometer.png`, `shots/03-err-negative-values.png`, `dumps/s03-observations.json`(`errors`) | 통과 |
+| 9. 통화 변경 안내 | 기록이 있는 Camry에서 EUR을 고르면 통화 칸 아래 "Past amounts keep their numbers. Changing the currency doesn't convert them."이 보인다. 증거: `shots/02b-currency-change-no-warning.png`, `dumps/s02b-observations.json` | 통과 |
+| 10. 정비 카드 문구 | Overdue 카드는 "328 mi over / Last done Dec 1, 2025"로 날짜 줄이 없다. Not logged yet 카드는 상태 표시와 "Log a Brake fluid service to start counting."만 있다. Not set 카드 제목은 "Get told when service is due", 버튼은 "Set a reminder"다. 나머지 카드 수치와 알림 계획(Dec 15, 2026과 Jun 15, 2027의 09:00, 정비 뒤 Jan 1, 2028 추가)은 1회차와 같다. 증거: `shots/05-card-tire_rotation.png`, `shots/05-card-brake_fluid.png`, `shots/01-garage-vehicle-only.png`, `dumps/s05-observations.json` | 통과 |
+| 12. 월별 비용 막대 | Camry 전체 기간은 13개월(Dec 25 ~ Dec 26), Golf 전체 기간은 12개월(Nov 25 ~ Oct 26)로 빈 달이 0 막대로 채워져 시간 간격이 고르다. 손계산 월별 합계와 총액 $920.78, CA$538.06이 일치한다. 연도를 넘으면 "Dec 25", "Dec 26"처럼 연도가 붙는다. 새 사소 문제 A, B가 있다. 증거: `shots/07-cost-chart-camry-all.png`, `shots/07-cost-chart-golf-all.png`, `dumps/s07-observations.json` | 통과 |
+| 13. 복원 뒤 백업 행 | 백업 파일 `settings.lastManualBackupIso`가 2026-12-02이다. 복원 직후 행이 "Last backup Dec 2, 2026"이다. 백업 payload와 백업 직전 상태의 차이는 이 값 하나뿐이다. 증거: `dumps/backup.json`, `dumps/s09-observations.json`(`backup_row_after_restore`) | 통과 |
+| 15·16. 단가 반올림, 연비 소수 | 가져온 단가가 1.515, 1.548로 저장되고 CSV에도 그렇게 나간다. 토스트는 "7.0 L/100 km", Garage는 "75.0 mpg (US)"처럼 소수 한 자리다. 증거: `dumps/export-odomark-fuel.csv`, `dumps/s03-observations.json`(`fills`), `dumps/s06-observations.json` | 통과 |
+| 회귀: 주유 저장 | 1회차와 같은 주유 13건의 저장값(날짜, 주행거리, 양, 총액, 단가, 가득·누락)이 1회차와 완전히 같다. Garage 카드(5.8, 0.9 better, 평균 6.5 / 31.5, 0.2 better, 31.4), 주행거리 추정(26,271 km, 46,328 mi), Stats aria-label(6.4 / 6.3 / 6.5), 기간별 총액과 km당 비용이 1회차·손계산과 같다. History 편집·삭제와 필터 결과도 1회차와 같다. 증거: `dumps/s03-observations.json`, `dumps/s06-observations.json`, `shots/03-garage-golf-after-10.png` | 통과 |
+| 회귀: 정비·비용 저장 | 정비 3건, 다음 정비 알림 제안, 규칙 미리보기, 비용 2건, 취소, 편집, 삭제의 토스트와 저장값이 1회차와 같다. 증거: `dumps/s04-observations.json`, `shots/04-*.png` | 통과 |
+| 회귀: Stats 차트 | 기간별 aria-label 총액과 최고 월, 마일·km당 비용이 1회차와 같다. 달 수만 빈 달이 포함된 만큼 늘었다(Camry 12개월 5 → 7개월, 전체 6 → 13개월). 증거: `dumps/s07-observations.json`, `shots/07-stats-*.png` | 통과 |
+| 회귀: 가져오기 | 빈 파일, 텍스트, PNG 오류 문구, Fuelio·범용 CSV 미리보기 문구, 반영 건수, 기존 차량 지정 재가져오기 0건이 1회차와 같다. Roadster 64.2 mpg (UK), Civic 4.5 L/100 km도 같다. 증거: `dumps/s08-observations.json`, `shots/08-*.png` | 통과 |
+| 회귀: 백업·복원·전체 삭제 | CSV 3종의 행 수와 헤더가 같다. 복원 결과는 백업 payload와 같고, 새로고침 뒤에도 유지된다. 전체 삭제와 손상 데이터 복구 화면도 1회차와 같다. 증거: `dumps/s09-observations.json`, `shots/09-*.png` | 통과 |
+
+재확인 중 새로 찾은 사소한 문제(이번 수정과 함께 생겼거나 드러남, 출시 차단 아님):
+
+- A. 비용 막대 라벨이 가장 큰 달을 빼먹는다.
+  - 재현: Camry → Stats → 12 months 또는 6 months. 390x844와 360x640, 라이트·다크 모두 같다.
+  - 실제: x축에 Jun, Aug, Sep, Oct, Dec만 나오고 $657.79 막대(November) 아래에 달 이름이 없다.
+  - 원인 추정: `pickAxisLabels`는 마지막 라벨이 오른쪽 끝에 붙는다고 보고 겹침을 계산하지만, `labelX`는 막대 가운데에 그린다. 그래서 겹치지 않는 Nov를 뺀다.
+  - 증거: `shots/07-stats-camry-dark.png`, `shots/07-stats-camry-360x640-costs.png`
+- B. "Dec 25", "Oct 26" 같은 월·두 자리 연도 라벨이 같은 화면 연비 차트의 날짜 라벨("Oct 20" = 10월 20일)과 같은 모양이라 날짜로 읽힐 수 있다. "Dec '25"처럼 표기하면 구분된다. 증거: `shots/07-cost-chart-camry-all.png`, `shots/07-economy-chart-camry-all.png`
+- C. 구간 1개 차트의 스크린 리더 문구가 "Fuel economy over 1 tanks from Oct 20, 2026 to Oct 20, 2026"이다. `stats.economySummary`에 `_one` 변형이 없다. 증거: `dumps/s07-observations.json`(`empty_camry_one_segment.economy_aria`)
+- D. 재가져오기 때 자동으로 고른 대상 칩(Test Roadster)이 시트 아래로 밀려 스크롤 전에는 보이지 않는다. 버튼은 "Import 8 records"인데 실제로는 8건 모두 중복으로 건너뛰어 0건이 들어간다. 데이터 문제는 없다. 증거: `shots/08b-reimport-default-target-visible.png`, `dumps/s08-observations.json`(`reimport_default_toast`)
+
+남은 gate:
+- 웹 스텁은 권한 상태를 페이지 세션 안에서만 기억한다. 그래서 앱을 다시 연 뒤 시트를 열자마자 거부 안내가 보이는지는 실제 OS 권한을 읽는 기기에서만 확인된다. AC-8 실기기 항목(알림 권한·발송)에 함께 둔다. 실제 AdMob, UMP, PDF 렌더링과 공유 시트도 1회차와 같이 AC-8에 남는다.
+- 구현자가 남긴 8, 11, 14번은 사소로 유지한다.
+
+1회차 최종 판정(재확인 반영):
+
+- 기능 판정: passed
+- UX 판정: passed (주요 2건 해소, 새 문제 A~D는 사소)
+
+구현자 후속 수정(재확인의 새 사소 문제, 2회차 검수자가 함께 본다):
+
+- A. 라벨 고르기가 각 라벨을 실제로 그리는 위치로 겹침을 계산하고, 금액이 붙는 가장 큰 막대의 달을 먼저 고른다(`Charts.tsx`). Camry 전체 기간에서 Nov가 보인다.
+- B. 연도를 넘는 기간은 첫 막대와 1월 막대에만 네 자리 연도를 붙인다("Dec 2025", "Jan 2026"). 나머지 달은 달 이름만 쓴다.
+- C. 구간이 1개면 별도 문구 `stats.economySummarySingle`("Fuel economy for one tank on {{date}}: {{value}}.")을 15개 언어로 읽는다.
+- D. 가져오기 대상 고르기를 "Found in the file" 바로 아래로 올리고, 고른 차량에 대해 미리 병합해 본 중복 건수를 "Already in this vehicle and skipped: N"으로 보인다. 버튼은 새로 들어갈 건수만 세고 0건이면 비활성이다. "Nothing in this file could be imported."는 파일 자체에 기록이 없을 때만 보인다.
+- 확인: `pnpm run check` 통과(i18n 15개 언어 x 329키), 구현자 QA 흐름 73건 통과, 검수자 스크립트 s07·s08b 재실행 화면 확인.

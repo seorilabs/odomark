@@ -89,12 +89,16 @@ export function StatsScreen() {
                   formatValue={fmtEcon}
                   average={data.average}
                   averageLabel={t("stats.average")}
-                  summary={t("stats.economySummary", {
-                    count: data.points.length,
-                    first: fmt.date(data.points[0]!.dateIso),
-                    last: fmt.date(data.points[data.points.length - 1]!.dateIso),
-                    average: data.average !== null ? fmtEcon(data.average) : "",
-                  })}
+                  summary={
+                    data.points.length === 1
+                      ? t("stats.economySummarySingle", { date: fmt.date(data.points[0]!.dateIso), value: fmtEcon(data.points[0]!.value) })
+                      : t("stats.economySummary", {
+                          count: data.points.length,
+                          first: fmt.date(data.points[0]!.dateIso),
+                          last: fmt.date(data.points[data.points.length - 1]!.dateIso),
+                          average: data.average !== null ? fmtEcon(data.average) : "",
+                        })
+                  }
                 />
               </>
             ) : (
@@ -109,7 +113,7 @@ export function StatsScreen() {
             {hasCosts ? (
               <StackedBars
                 testID="cost-chart"
-                bars={data.months.map((m) => ({ label: spansYears ? fmt.monthShortYear(m.month) : fmt.monthShort(m.month), values: { fuel: m.fuel, service: m.service, other: m.other } }))}
+                bars={data.months.map((m, i) => ({ label: spansYears && (i === 0 || m.month.endsWith("-01")) ? fmt.monthShortYear(m.month) : fmt.monthShort(m.month), values: { fuel: m.fuel, service: m.service, other: m.other } }))}
                 series={[
                   { key: "fuel", label: t("stats.fuel"), color: p.fuel },
                   { key: "service", label: t("stats.service"), color: p.service },

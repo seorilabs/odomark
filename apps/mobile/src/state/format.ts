@@ -45,7 +45,8 @@ export function createFormatter(locale: SupportedLocale): Formatter {
   const dateFormat = new Intl.DateTimeFormat(tag, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
   const monthTitle = new Intl.DateTimeFormat(tag, { year: "numeric", month: "long", timeZone: "UTC" });
   const monthShort = new Intl.DateTimeFormat(tag, { month: "short", timeZone: "UTC" });
-  const monthShortYear = new Intl.DateTimeFormat(tag, { month: "short", year: "2-digit", timeZone: "UTC" });
+  // A full year: "Dec 25" would read like a day of the month.
+  const monthShortYear = new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" });
   const shortDate = new Intl.DateTimeFormat(tag, { month: "short", day: "numeric", timeZone: "UTC" });
   const weekdayFormat = new Intl.DateTimeFormat(tag, { weekday: "narrow", timeZone: "UTC" });
   // 2023-01-01 was a Sunday.

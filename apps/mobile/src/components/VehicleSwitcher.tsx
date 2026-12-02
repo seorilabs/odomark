@@ -1,0 +1,25 @@
+import React from "react";
+import { ScrollView, StyleSheet } from "react-native";
+import { selectVehicle } from "@seorilabs/product-core";
+import { useApp } from "../state/AppContext";
+import { SPACE } from "../theme/tokens";
+import { Chip } from "./ui";
+
+/** Horizontal vehicle chips with an add chip at the end. Hidden when there is only one vehicle and no add action. */
+export function VehicleSwitcher({ showAdd = true }: { showAdd?: boolean }) {
+  const { state, vehicle, garage, openSheet, t } = useApp();
+  const vehicles = state.vehicles.filter((v) => !v.archived);
+  if (vehicles.length <= 1 && !showAdd) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} accessibilityRole="tablist">
+      {vehicles.map((v) => (
+        <Chip key={v.id} testID={`vehicle-chip-${v.id}`} label={v.name} selected={v.id === vehicle?.id} onPress={() => garage.update((s) => selectVehicle(s, v.id))} />
+      ))}
+      {showAdd ? <Chip testID="vehicle-add" label={`+ ${t("garage.addVehicle")}`} selected={false} onPress={() => openSheet({ kind: "vehicle" })} /> : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { gap: SPACE.sm, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.xs },
+});

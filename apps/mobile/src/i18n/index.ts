@@ -1,8 +1,6 @@
-import {
-  createAppTranslator,
-  detectDeviceLocale,
-} from "@seorilabs/app-mobile-kit";
+import { createAppTranslator, detectDeviceLocale } from "../platform/i18n";
 import type { SupportedLocale, TranslationCatalog } from "@seorilabs/product-core";
+import type { Translate } from "../state/format";
 
 import en from "./locales/en.json";
 import ko from "./locales/ko.json";
@@ -38,8 +36,32 @@ export const APP_TRANSLATIONS: TranslationCatalog = {
   "zh-Hant": zhHant,
 };
 
-export function createTranslator(locale: SupportedLocale = detectDeviceLocale()) {
-  return createAppTranslator(APP_TRANSLATIONS, locale);
+/**
+ * Which counts take the singular wording (`<key>_one`) in languages whose nouns change for one.
+ * Integer CLDR "one" rules. Languages left out either don't inflect after numbers or use
+ * number-neutral wording such as "Fill-ups: 3".
+ */
+const TAKES_SINGULAR: Partial<Record<SupportedLocale, (n: number) => boolean>> = {
+  en: (n) => n === 1,
+  de: (n) => n === 1,
+  es: (n) => n === 1,
+  it: (n) => n === 1,
+  nl: (n) => n === 1,
+  pl: (n) => n === 1,
+  fr: (n) => n === 0 || n === 1,
+  "pt-BR": (n) => n === 0 || n === 1,
+};
+
+/** Pass `count` to pick the singular wording where the locale has one. */
+export function createTranslator(locale: SupportedLocale = detectDeviceLocale()): Translate {
+  const translate = createAppTranslator(APP_TRANSLATIONS, locale);
+  const own = APP_TRANSLATIONS[locale] ?? {};
+  const takesSingular = TAKES_SINGULAR[locale];
+  return (key, params) => {
+    const count = params?.count;
+    if (takesSingular && typeof count === "number" && takesSingular(count) && `${key}_one` in own) return translate(`${key}_one`, params);
+    return translate(key, params);
+  };
 }
 
 export { detectDeviceLocale };

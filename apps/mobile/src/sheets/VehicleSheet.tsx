@@ -1,0 +1,204 @@
+import React, { useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { getLocales } from "expo-localization";
+import {
+  addVehicle,
+  deleteVehicle,
+  DISTANCE_UNITS,
+  ECONOMY_UNITS,
+  FUEL_TYPES,
+  updateVehicle,
+  VOLUME_UNITS,
+  type DistanceUnit,
+  type EconomyUnit,
+  type FuelType,
+  type VolumeUnit,
+} from "@seorilabs/product-core";
+import { TextField } from "../components/Field";
+import { useFeedback } from "../components/Feedback";
+import { Sheet } from "../components/Sheet";
+import { Button, Chip, ChipRow } from "../components/ui";
+import { useApp } from "../state/AppContext";
+import { COMMON_CURRENCIES, distanceLabel, economyLabel, regionDefaults, volumeLabel } from "../state/format";
+import { newId } from "../state/useGarage";
+import { SPACE, TYPE, usePalette } from "../theme/tokens";
+
+export function ChoiceGroup<T extends string>({ label, options, value, onChange, labelOf, disabled, testID }: {
+  label: string;
+  options: readonly T[];
+  value: T;
+  onChange: (v: T) => void;
+  labelOf: (v: T) => string;
+  disabled?: boolean;
+  testID: string;
+}) {
+  const p = usePalette();
+  return (
+    <View style={{ gap: 6, opacity: disabled ? 0.55 : 1 }} pointerEvents={disabled ? "none" : "auto"}>
+      <Text style={[TYPE.label, { color: p.text }]}>{label}</Text>
+      <ChipRow wrap>
+        {options.map((o) => (
+          <Chip key={o} label={labelOf(o)} selected={value === o} onPress={() => onChange(o)} testID={`${testID}-${o.replace("/", "_")}`} />
+        ))}
+      </ChipRow>
+    </View>
+  );
+}
+
+export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
+  const { state, t, today, garage, closeSheet } = useApp();
+  const p = usePalette();
+  const { toast, confirm } = useFeedback();
+  const existing = vehicleId ? state.vehicles.find((v) => v.id === vehicleId) : undefined;
+  const defaults = useMemo(() => regionDefaults(getLocales()[0]?.regionCode ?? null), []);
+  const hasRecords = !!existing && (state.fuel.some((f) => f.vehicleId === existing.id) || state.services.some((s) => s.vehicleId === existing.id && s.odometer !== undefined));
+
+  const [name, setName] = useState(existing?.name ?? "");
+  const [make, setMake] = useState(existing?.make ?? "");
+  const [model, setModel] = useState(existing?.model ?? "");
+  const [year, setYear] = useState(existing?.year ? String(existing.year) : "");
+  const [fuelType, setFuelType] = useState<FuelType>(existing?.fuelType ?? "gasoline");
+  const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>(existing?.distanceUnit ?? defaults.distanceUnit);
+  const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>(existing?.volumeUnit ?? defaults.volumeUnit);
+  const [economyUnit, setEconomyUnit] = useState<EconomyUnit>(existing?.economyUnit ?? defaults.economyUnit);
+  const [currency, setCurrency] = useState(existing?.currency ?? defaults.currency);
+  const [submitted, setSubmitted] = useState(false);
+
+  const yearNumber = year.trim() === "" ? undefined : Number(year);
+  const errors = {
+    name: name.trim() === "" ? t("error.name") : null,
+    year: yearNumber !== undefined && (!Number.isInteger(yearNumber) || yearNumber < 1900 || yearNumber > 2100) ? t("error.year") : null,
+    currency: /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? null : t("error.currency"),
+  };
+  const valid = !errors.name && !errors.year && !errors.currency;
+
+  function save() {
+    setSubmitted(true);
+    if (!valid) return;
+    const draft = {
+      name: name.trim(),
+      fuelType,
+      distanceUnit,
+      volumeUnit,
+      economyUnit,
+      currency: currency.trim().toUpperCase(),
+      ...(make.trim() ? { make: make.trim() } : {}),
+      ...(model.trim() ? { model: model.trim() } : {}),
+      ...(yearNumber !== undefined ? { year: yearNumber } : {}),
+    };
+    if (existing) {
+      const { make: _m, model: _mo, year: _y, ...base } = existing;
+      garage.update((s) => updateVehicle(s, { ...base, ...draft }));
+    } else {
+      garage.update((s) => addVehicle(s, draft, newId, today));
+    }
+    closeSheet();
+    toast(t("vehicle.saved"));
+  }
+
+  async function remove() {
+    if (!existing) return;
+    const ok = await confirm({
+      title: t("vehicle.deleteTitle", { name: existing.name }),
+      body: t("vehicle.deleteBody"),
+      confirmLabel: t("common.delete"),
+      cancelLabel: t("common.cancel"),
+      destructive: true,
+    });
+    if (!ok) return;
+    closeSheet();
+    garage.update((s) => deleteVehicle(s, existing.id));
+    toast(t("vehicle.deleted"));
+  }
+
+  const currencies = COMMON_CURRENCIES.includes(currency) ? COMMON_CURRENCIES : [currency, ...COMMON_CURRENCIES];
+
+  return (
+    <Sheet
+      visible
+      testID="vehicle-sheet"
+      title={existing ? t("vehicle.editTitle") : t("vehicle.title")}
+      onClose={closeSheet}
+      closeLabel={t("common.close")}
+      footer={
+        <>
+          {existing ? <Button variant="danger" label={t("common.delete")} onPress={() => void remove()} testID="vehicle-delete" /> : null}
+          <Button label={t("common.save")} onPress={save} disabled={submitted && !valid} style={styles.flex} testID="vehicle-save" />
+        </>
+      }
+    >
+      <TextField
+        label={t("vehicle.name")}
+        value={name}
+        onChangeText={setName}
+        placeholder={t("vehicle.namePlaceholder")}
+        error={submitted ? errors.name : null}
+        maxLength={40}
+        autoCapitalize="words"
+        testID="vehicle-name"
+        autoFocus={!existing}
+      />
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <TextField label={`${t("vehicle.make")} (${t("common.optional")})`} value={make} onChangeText={setMake} maxLength={40} autoCapitalize="words" testID="vehicle-make" />
+        </View>
+        <View style={styles.flex}>
+          <TextField label={`${t("vehicle.model")} (${t("common.optional")})`} value={model} onChangeText={setModel} maxLength={40} autoCapitalize="words" testID="vehicle-model" />
+        </View>
+      </View>
+      <TextField
+        label={`${t("vehicle.year")} (${t("common.optional")})`}
+        value={year}
+        onChangeText={setYear}
+        keyboardType="number-pad"
+        maxLength={4}
+        error={errors.year && (submitted || year.length === 4) ? errors.year : null}
+        testID="vehicle-year"
+      />
+      <ChoiceGroup label={t("vehicle.fuelType")} options={FUEL_TYPES} value={fuelType} onChange={setFuelType} labelOf={(v) => t(`fuelType.${v}`)} testID="vehicle-fuel" />
+      <ChoiceGroup
+        label={t("vehicle.distanceUnit")}
+        options={DISTANCE_UNITS}
+        value={distanceUnit}
+        onChange={setDistanceUnit}
+        labelOf={(v) => distanceLabel(v, t)}
+        disabled={hasRecords}
+        testID="vehicle-distance"
+      />
+      <ChoiceGroup
+        label={t("vehicle.volumeUnit")}
+        options={VOLUME_UNITS}
+        value={volumeUnit}
+        onChange={setVolumeUnit}
+        labelOf={(v) => volumeLabel(v, t)}
+        disabled={hasRecords}
+        testID="vehicle-volume"
+      />
+      {hasRecords ? <Text style={[TYPE.caption, { color: p.textMuted }]}>{t("vehicle.unitsLocked")}</Text> : null}
+      <ChoiceGroup label={t("vehicle.economyUnit")} options={ECONOMY_UNITS} value={economyUnit} onChange={setEconomyUnit} labelOf={(v) => economyLabel(v, t)} testID="vehicle-economy" />
+      <View style={{ gap: 6 }}>
+        <Text style={[TYPE.label, { color: p.text }]}>{t("vehicle.currency")}</Text>
+        <ChipRow wrap>
+          {currencies.slice(0, 8).map((c) => (
+            <Chip key={c} label={c} selected={currency === c} onPress={() => setCurrency(c)} testID={`vehicle-currency-${c}`} />
+          ))}
+        </ChipRow>
+        <TextField
+          label={t("vehicle.currency")}
+          value={currency}
+          onChangeText={(v) => setCurrency(v.toUpperCase())}
+          maxLength={3}
+          autoCapitalize="characters"
+          hint={t("vehicle.currencyHint")}
+          error={submitted ? errors.currency : null}
+          testID="vehicle-currency"
+        />
+      </View>
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: { flexDirection: "row", gap: SPACE.sm },
+});

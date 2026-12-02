@@ -5,6 +5,8 @@ const APP_NAME = process.env.EXPO_PUBLIC_APP_NAME || "Odomark";
 const APP_SLUG = process.env.EXPO_PUBLIC_APP_SLUG || "odomark";
 const ANDROID_PACKAGE = process.env.EXPO_PUBLIC_ANDROID_PACKAGE || "com.seorilabs.odomark";
 const IOS_BUNDLE_ID = process.env.EXPO_PUBLIC_IOS_BUNDLE_ID || "com.seorilabs.odomark";
+/** Racing green from the design tokens; the icon, adaptive icon and splash share it. */
+const BRAND = "#1E5B45";
 
 const config: ExpoConfig = {
   name: APP_NAME,
@@ -17,12 +19,18 @@ const config: ExpoConfig = {
     package: ANDROID_PACKAGE,
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-icon.png",
-      backgroundColor: "#0F172A",
+      backgroundColor: BRAND,
     },
+    // Android Auto Backup keeps the garage database when people move to a new phone.
+    allowBackup: true,
     blockedPermissions: [
       "android.permission.RECORD_AUDIO",
       "android.permission.ACCESS_FINE_LOCATION",
       "android.permission.ACCESS_COARSE_LOCATION",
+      // Files go through the system picker and the app's own folders, so no shared storage access.
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.SYSTEM_ALERT_WINDOW",
     ],
   },
   ios: {
@@ -34,12 +42,16 @@ const config: ExpoConfig = {
         "This identifier will be used to deliver more relevant ads and keep the app free.",
     },
   },
-  plugins: createSeoriExpoPlugins({
-    splashBackgroundColor: "#0F172A",
-    splashImage: "./assets/splash-icon.png",
-    adMobAndroidAppId: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID,
-    adMobIosAppId: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID,
-  }),
+  plugins: [
+    ...createSeoriExpoPlugins({
+      splashBackgroundColor: BRAND,
+      splashImage: "./assets/splash-icon.png",
+      adMobAndroidAppId: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID,
+      adMobIosAppId: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID,
+    }),
+    // Service reminders: monochrome status bar icon and the channel the app schedules on.
+    ["expo-notifications", { icon: "./assets/notification-icon.png", color: BRAND, defaultChannel: "service-reminders" }],
+  ],
   extra: {
     appSlug: APP_SLUG,
     privacyPolicyUrl:

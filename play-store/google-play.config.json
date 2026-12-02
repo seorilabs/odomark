@@ -5,7 +5,7 @@
   "defaultLanguage": "en-US",
   "appName": {
     "en": "Odomark",
-    "ko": "확정 필요"
+    "ko": "오도마크"
   },
   "contact": {
     "email": "cs@seorilabs.com",
@@ -23,8 +23,8 @@
     "artifact": "apps/mobile/android/app/build/outputs/bundle/release/app-release.aab"
   },
   "policy": {
-    "dataSafety": "확정 필요",
-    "contentRating": "확정 필요",
+    "dataSafety": "No account or developer-server collection. Vehicle records stay on the device; the user exports them. Google Mobile Ads SDK collects and shares advertising ID, approximate location, app interactions and diagnostics for ads and fraud prevention.",
+    "contentRating": "IARC questionnaire: utility, no user interaction, no location sharing, no purchases; expected Everyone / PEGI 3",
     "targetAudience": "18+"
   }
 }

@@ -1,4 +1,4 @@
-import type { GarageState } from "./model.js";
+import type { GarageState } from "./model";
 
 export interface ServiceReportLabels {
   title: string;

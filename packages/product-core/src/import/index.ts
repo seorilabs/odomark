@@ -1,14 +1,14 @@
-import { tokenizeCsv } from "../csv.js";
-import type { FuelEntry, GarageState, IsoDate, Vehicle } from "../model.js";
-import { convertDistance, convertVolume } from "../units.js";
-import type { ImportFormat, ImportPreview } from "./common.js";
-import { isDrivvoCsv, parseDrivvoCsv } from "./drivvo.js";
-import { isFuelioCsv, parseFuelioCsv } from "./fuelio.js";
+import { tokenizeCsv } from "../csv";
+import type { FuelEntry, GarageState, IsoDate, Vehicle } from "../model";
+import { convertDistance, convertVolume } from "../units";
+import type { ImportFormat, ImportPreview } from "./common";
+import { isDrivvoCsv, parseDrivvoCsv } from "./drivvo";
+import { isFuelioCsv, parseFuelioCsv } from "./fuelio";
 
-export * from "./common.js";
-export { listDrivvoVehicles, parseDrivvoCsv, type DrivvoOptions } from "./drivvo.js";
-export { parseFuelioCsv } from "./fuelio.js";
-export { parseGenericCsv, readGenericCsv, suggestGenericMapping, type GenericMapping } from "./generic.js";
+export * from "./common";
+export { listDrivvoVehicles, parseDrivvoCsv, type DrivvoOptions } from "./drivvo";
+export { parseFuelioCsv } from "./fuelio";
+export { parseGenericCsv, readGenericCsv, suggestGenericMapping, type GenericMapping } from "./generic";
 
 export function detectImportFormat(text: string): ImportFormat {
   const rows = tokenizeCsv(text);

@@ -1,4 +1,4 @@
-import type { DistanceUnit, EconomyUnit, VolumeUnit } from "./model.js";
+import type { DistanceUnit, EconomyUnit, VolumeUnit } from "./model";
 
 export const KM_PER_MILE = 1.609344;
 export const LITERS_PER_US_GALLON = 3.785411784;

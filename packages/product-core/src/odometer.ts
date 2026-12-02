@@ -1,5 +1,5 @@
-import { addDays, daysBetween } from "./dates.js";
-import type { FuelEntry, IsoDate, ServiceEntry } from "./model.js";
+import { addDays, daysBetween } from "./dates";
+import type { FuelEntry, IsoDate, ServiceEntry } from "./model";
 
 export interface OdometerEstimate {
   latest: { odometer: number; dateIso: IsoDate } | null;

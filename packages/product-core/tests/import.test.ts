@@ -16,8 +16,8 @@ import {
   readGenericCsv,
   suggestGenericMapping,
   tokenizeCsv,
-} from "../src/index.js";
-import { newId, vehicle } from "./helpers.js";
+} from "../src/index";
+import { newId, vehicle } from "./helpers";
 
 const FIXTURES: Record<string, string> = {
   "drivvo-en.csv": drivvoEn,

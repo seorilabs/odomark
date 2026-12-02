@@ -1,7 +1,7 @@
-import { tokenizeCsv, type CsvRow } from "../csv.js";
-import { defaultEconomyUnit, type DistanceUnit, type FuelType, type VolumeUnit } from "../model.js";
-import { matchServiceType } from "../service-types.js";
-import { roundTo } from "../units.js";
+import { tokenizeCsv, type CsvRow } from "../csv";
+import { defaultEconomyUnit, type DistanceUnit, type FuelType, type VolumeUnit } from "../model";
+import { matchServiceType } from "../service-types";
+import { roundTo } from "../units";
 import {
   completeFuelAmounts,
   emptyNotices,
@@ -14,7 +14,7 @@ import {
   stripUnits,
   type ImportPreview,
   type ImportedService,
-} from "./common.js";
+} from "./common";
 
 /**
  * Drivvo CSV exports. Section markers stay in English whatever the app language, but column

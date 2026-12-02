@@ -1,6 +1,6 @@
-import { addDays, addMonths, daysBetween } from "./dates.js";
-import type { GarageState, IsoDate, ReminderRule, ServiceEntry } from "./model.js";
-import { estimateOdometer, type OdometerEstimate } from "./odometer.js";
+import { addDays, addMonths, daysBetween } from "./dates";
+import type { GarageState, IsoDate, ReminderRule, ServiceEntry } from "./model";
+import { estimateOdometer, type OdometerEstimate } from "./odometer";
 
 export type ReminderStatus = "ok" | "soon" | "overdue" | "never_done";
 

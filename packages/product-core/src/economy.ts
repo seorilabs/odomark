@@ -1,5 +1,5 @@
-import type { FuelEntry, IsoDate, Vehicle } from "./model.js";
-import { convertDistance, convertVolume, economyValue } from "./units.js";
+import type { FuelEntry, IsoDate, Vehicle } from "./model";
+import { convertDistance, convertVolume, economyValue } from "./units";
 
 export interface EconomySegment {
   /** The full fill-up that closes the segment. */

@@ -1,4 +1,4 @@
-import type { IsoDate } from "./model.js";
+import type { IsoDate } from "./model";
 
 const MS_PER_DAY = 86_400_000;
 

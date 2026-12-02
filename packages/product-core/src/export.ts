@@ -1,5 +1,5 @@
-import { toCsvLine } from "./csv.js";
-import type { GarageState, Vehicle } from "./model.js";
+import { toCsvLine } from "./csv";
+import type { GarageState, Vehicle } from "./model";
 
 export interface ExportFile {
   name: string;

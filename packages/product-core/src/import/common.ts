@@ -1,5 +1,5 @@
-import type { DistanceUnit, EconomyUnit, ExpenseCategory, FuelEntry, FuelType, ServiceEntry, VolumeUnit, ExpenseEntry } from "../model.js";
-import { roundTo } from "../units.js";
+import type { DistanceUnit, EconomyUnit, ExpenseCategory, FuelEntry, FuelType, ServiceEntry, VolumeUnit, ExpenseEntry } from "../model";
+import { roundTo } from "../units";
 
 export type ImportFormat = "fuelio" | "drivvo" | "generic";
 

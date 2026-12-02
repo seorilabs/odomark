@@ -7,8 +7,8 @@ import {
   economyValue,
   resolveFuelAmounts,
   validateFillUp,
-} from "../src/index.js";
-import { fill, vehicle } from "./helpers.js";
+} from "../src/index";
+import { fill, vehicle } from "./helpers";
 
 describe("units", () => {
   it("round-trips distance and volume within 0.01%", () => {

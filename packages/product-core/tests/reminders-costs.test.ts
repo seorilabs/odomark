@@ -8,8 +8,8 @@ import {
   monthlyCosts,
   planReminderNotifications,
   type ReminderRule,
-} from "../src/index.js";
-import { fill, garageWith, service, vehicle } from "./helpers.js";
+} from "../src/index";
+import { fill, garageWith, service, vehicle } from "./helpers";
 
 const rule = (overrides: Partial<ReminderRule> = {}): ReminderRule => ({
   id: "r-oil",

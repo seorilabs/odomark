@@ -1,6 +1,6 @@
-import { tokenizeCsv } from "../csv.js";
-import { defaultEconomyUnit, type DistanceUnit, type VolumeUnit } from "../model.js";
-import { roundTo } from "../units.js";
+import { tokenizeCsv } from "../csv";
+import { defaultEconomyUnit, type DistanceUnit, type VolumeUnit } from "../model";
+import { roundTo } from "../units";
 import {
   completeFuelAmounts,
   emptyNotices,
@@ -10,7 +10,7 @@ import {
   parseImportDate,
   type DateOrder,
   type ImportPreview,
-} from "./common.js";
+} from "./common";
 
 /** Column-mapped fill-up import for any CSV with a header row. */
 export interface GenericMapping {

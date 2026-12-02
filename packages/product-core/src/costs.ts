@@ -1,7 +1,7 @@
-import { monthKey } from "./dates.js";
-import type { GarageState, IsoDate } from "./model.js";
-import { odometerReadings } from "./odometer.js";
-import { roundTo } from "./units.js";
+import { monthKey } from "./dates";
+import type { GarageState, IsoDate } from "./model";
+import { odometerReadings } from "./odometer";
+import { roundTo } from "./units";
 
 export interface MonthlyCost {
   month: string;

@@ -16,8 +16,8 @@ import {
   upsertFuel,
   upsertReminder,
   upsertService,
-} from "../src/index.js";
-import { fill, garageWith, newId, service, vehicle } from "./helpers.js";
+} from "../src/index";
+import { fill, garageWith, newId, service, vehicle } from "./helpers";
 
 describe("garage operations", () => {
   it("adds the first vehicle and selects it", () => {

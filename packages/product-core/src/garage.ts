@@ -10,7 +10,7 @@ import type {
   ServiceEntry,
   Vehicle,
   VolumeUnit,
-} from "./model.js";
+} from "./model";
 
 export interface VehicleDraft {
   name: string;

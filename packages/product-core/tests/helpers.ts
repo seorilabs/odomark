@@ -1,4 +1,4 @@
-import { createEmptyGarage, type FuelEntry, type GarageState, type ServiceEntry, type Vehicle } from "../src/index.js";
+import { createEmptyGarage, type FuelEntry, type GarageState, type ServiceEntry, type Vehicle } from "../src/index";
 
 let counter = 0;
 export const newId = () => `id-${++counter}`;

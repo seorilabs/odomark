@@ -1,6 +1,6 @@
-import { tokenizeCsv, type CsvRow } from "../csv.js";
-import { defaultEconomyUnit, type DistanceUnit, type EconomyUnit, type ExpenseCategory, type VolumeUnit } from "../model.js";
-import { matchServiceType } from "../service-types.js";
+import { tokenizeCsv, type CsvRow } from "../csv";
+import { defaultEconomyUnit, type DistanceUnit, type EconomyUnit, type ExpenseCategory, type VolumeUnit } from "../model";
+import { matchServiceType } from "../service-types";
 import {
   completeFuelAmounts,
   emptyNotices,
@@ -11,7 +11,7 @@ import {
   stripUnits,
   type ImportPreview,
   type ImportedVehicle,
-} from "./common.js";
+} from "./common";
 
 /** Fuelio backup CSV: one file per vehicle, `## Section` markers, headers matched by name. */
 

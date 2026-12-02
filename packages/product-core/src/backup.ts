@@ -1,5 +1,5 @@
 import { createBackupEnvelope, parseBackupEnvelope } from "@seorilabs/app-core";
-import { createEmptyGarage, type GarageState } from "./model.js";
+import { createEmptyGarage, type GarageState } from "./model";
 
 export const APP_SLUG = "odomark";
 export const GARAGE_STORAGE_KEY = "garage.v1";

@@ -1,4 +1,4 @@
-import { roundTo } from "./units.js";
+import { roundTo } from "./units";
 
 export interface FuelAmounts {
   volume?: number;

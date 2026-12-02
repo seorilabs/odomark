@@ -13,9 +13,22 @@ for path in "${scan_paths[@]}"; do
   fi
 done
 
-forbidden_pattern='(from|import|require|extends)\s+.*(react-native|@react-native|expo|firebase|Firebase|firestore|Firestore|AppsInToss|Toss|StoreKit|BillingClient|AdMob|NativeModules|AsyncStorage|google-mobile-ads)'
+# Only quoted module specifiers count, so a module named "./export" or the word "export" in a
+# test title is not mistaken for "expo".
+specifier_pattern="(from|import|require)[[:space:]]*\(?[[:space:]]*['\"][^'\"]+['\"]"
+forbidden_package='^(react-native|@react-native|@react-native-firebase|@react-native-async-storage|expo|@expo|firebase|@firebase|@apps-in-toss|react-native-google-mobile-ads)([/-]|$)'
+forbidden_word='(AdMob|StoreKit|BillingClient|AppsInToss|Toss|NativeModules|AsyncStorage|Firestore|firestore|google-mobile-ads)'
 
-if grep -rnE "${forbidden_pattern}" "${scan_paths[@]}"; then
+violations=0
+while IFS= read -r hit; do
+  spec="$(printf '%s' "${hit}" | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/")"
+  if printf '%s' "${spec}" | grep -qE "${forbidden_package}" || printf '%s' "${spec}" | grep -qE "${forbidden_word}"; then
+    echo "${hit}"
+    violations=1
+  fi
+done < <(grep -rnoE "${specifier_pattern}" "${scan_paths[@]}" || true)
+
+if [ "${violations}" -ne 0 ]; then
   echo "Architecture boundary violation found in packages/product-core." >&2
   exit 1
 fi

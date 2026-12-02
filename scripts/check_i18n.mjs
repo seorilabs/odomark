@@ -25,9 +25,22 @@ function extractTokens(value) {
   return [...value.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 }
 
+// `<key>_one` holds the singular wording for languages that need it (see apps/mobile/src/i18n/index.ts).
+// A locale may leave it out; when present it must use the same placeholders as `<key>`.
+const PLURAL_SUFFIX = "_one";
+const isVariant = (key) => key.endsWith(PLURAL_SUFFIX);
+const baseOf = (key) => key.slice(0, -PLURAL_SUFFIX.length);
+
 const enPath = path.join(LOCALES_DIR, "en.json");
 const base = JSON.parse(fs.readFileSync(enPath, "utf8"));
-const baseKeys = Object.keys(base).sort();
+const baseKeys = Object.keys(base).filter((k) => !isVariant(k)).sort();
+
+for (const key of Object.keys(base).filter(isVariant)) {
+  if (!(baseOf(key) in base)) {
+    console.error(`[en] Variant without a base key: ${key}`);
+    process.exitCode = 1;
+  }
+}
 
 let errors = 0;
 
@@ -64,6 +77,16 @@ for (const locale of EXPECTED_LOCALES) {
   }
 
   for (const key of keys) {
+    if (isVariant(key)) {
+      if (!(baseOf(key) in base)) {
+        console.error(`[${locale}] Variant without a base key: ${key}`);
+        errors += 1;
+      } else if (JSON.stringify(extractTokens(dict[key])) !== JSON.stringify(extractTokens(base[baseOf(key)]))) {
+        console.error(`[${locale}] Placeholder mismatch for "${key}": expected ${JSON.stringify(extractTokens(base[baseOf(key)]))}`);
+        errors += 1;
+      }
+      continue;
+    }
     if (!(key in base)) {
       console.error(`[${locale}] Extra key not in en.json: ${key}`);
       errors += 1;
@@ -71,7 +94,7 @@ for (const locale of EXPECTED_LOCALES) {
   }
 }
 
-if (errors > 0) {
+if (errors > 0 || process.exitCode) {
   console.error(`i18n check failed with ${errors} error(s).`);
   process.exit(1);
 }

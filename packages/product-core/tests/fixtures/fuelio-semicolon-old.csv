@@ -1,0 +1,7 @@
+## Vehicle
+Name;Description;DistUnit;FuelUnit
+Old Van;Synthetic;0;1
+## Log
+Data;Odo (km);Fuel (us gallons);Full;Price (optional);City (optional);Notes (optional);Missed;VolumePrice
+2019-05-01;20000;10;1;30;;;0;3
+2019-05-20;20500;11;1;33;;;0;3

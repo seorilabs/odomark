@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "vehicles-and-garage-home",
+      "core": true,
+      "paths": [
+        "packages/product-core/src/garage.ts",
+        "packages/product-core/src/model.ts",
+        "apps/mobile/src/screens/GarageScreen.tsx",
+        "apps/mobile/src/sheets/VehicleSheet.tsx"
+      ]
+    },
+    {
+      "id": "fuel-log-and-economy",
+      "core": true,
+      "paths": [
+        "packages/product-core/src/economy.ts",
+        "packages/product-core/src/units.ts",
+        "packages/product-core/src/validation.ts",
+        "apps/mobile/src/sheets/FillUpSheet.tsx"
+      ]
+    },
+    {
+      "id": "service-and-expense-log",
+      "core": true,
+      "paths": [
+        "packages/product-core/src/service-types.ts",
+        "apps/mobile/src/sheets/ServiceSheet.tsx",
+        "apps/mobile/src/sheets/ExpenseSheet.tsx"
+      ]
+    },
+    {
+      "id": "history-timeline",
+      "core": true,
+      "paths": ["apps/mobile/src/screens/HistoryScreen.tsx"]
+    },
+    {
+      "id": "stats-charts",
+      "core": true,
+      "paths": [
+        "packages/product-core/src/costs.ts",
+        "apps/mobile/src/screens/StatsScreen.tsx",
+        "apps/mobile/src/components/charts/**"
+      ]
+    },
+    {
+      "id": "reminders-and-notifications",
+      "core": true,
+      "foundation": true,
+      "paths": [
+        "packages/product-core/src/reminders.ts",
+        "packages/product-core/src/odometer.ts",
+        "apps/mobile/src/sheets/ReminderSheet.tsx",
+        "apps/mobile/src/platform/notifications*.ts"
+      ]
+    },
+    {
+      "id": "csv-import",
+      "core": true,
+      "foundation": true,
+      "paths": [
+        "packages/product-core/src/csv.ts",
+        "packages/product-core/src/import/**",
+        "apps/mobile/src/sheets/ImportSheet.tsx",
+        "apps/mobile/src/platform/files*.ts"
+      ]
+    },
+    {
+      "id": "local-data-backup-export",
+      "core": true,
+      "foundation": true,
+      "paths": [
+        "packages/product-core/src/backup.ts",
+        "packages/product-core/src/export.ts",
+        "apps/mobile/src/state/**",
+        "apps/mobile/src/platform/runtime*.tsx",
+        "apps/mobile/src/platform/files*.ts"
+      ]
+    },
+    {
+      "id": "service-history-pdf",
+      "core": false,
+      "foundation": true,
+      "paths": [
+        "packages/product-core/src/report.ts",
+        "apps/mobile/src/platform/files*.ts"
+      ]
+    },
+    {
+      "id": "ads-and-consent",
+      "core": false,
+      "foundation": true,
+      "paths": [
+        "apps/mobile/src/platform/runtime*.tsx",
+        "apps/mobile/app.config.ts"
+      ]
+    },
+    {
+      "id": "startup-settings-i18n",
+      "core": true,
+      "foundation": true,
+      "paths": [
+        "apps/mobile/App.tsx",
+        "apps/mobile/src/App.tsx",
+        "apps/mobile/app.config.ts",
+        "apps/mobile/assets/**",
+        "apps/mobile/src/i18n/**",
+        "apps/mobile/src/theme/**",
+        "apps/mobile/src/screens/SettingsScreen.tsx"
+      ]
+    }
+  ]
+}

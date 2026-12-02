@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "level": "L3",
+  "baseline": null,
+  "changedFeatures": [
+    "vehicles-and-garage-home",
+    "fuel-log-and-economy",
+    "service-and-expense-log",
+    "history-timeline",
+    "stats-charts",
+    "reminders-and-notifications",
+    "csv-import",
+    "local-data-backup-export",
+    "service-history-pdf",
+    "ads-and-consent",
+    "startup-settings-i18n"
+  ],
+  "environments": ["dev", "android"],
+  "redesign": true,
+  "foundationRerun": true,
+  "floorOverrides": [],
+  "release": {
+    "markets": ["google-play"],
+    "until": "public",
+    "rollout": 1
+  }
+}

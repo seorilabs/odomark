@@ -1,6 +1,6 @@
 import { tokenizeCsv } from "../csv";
 import type { FuelEntry, GarageState, IsoDate, Vehicle } from "../model";
-import { convertDistance, convertVolume } from "../units";
+import { convertDistance, convertVolume, roundTo } from "../units";
 import type { ImportFormat, ImportPreview } from "./common";
 import { isDrivvoCsv, parseDrivvoCsv } from "./drivvo";
 import { isFuelioCsv, parseFuelioCsv } from "./fuelio";
@@ -91,7 +91,7 @@ export function mergeImport(
     const volume = vol(item.volume);
     const entry: FuelEntry = { ...item, id: "", vehicleId: car.id, odometer: dist(item.odometer), volume };
     if (item.unitPrice !== undefined) {
-      entry.unitPrice = item.totalCost !== undefined && volume > 0 ? item.totalCost / volume : item.unitPrice / vol(1);
+      entry.unitPrice = roundTo(item.totalCost !== undefined && volume > 0 ? item.totalCost / volume : item.unitPrice / vol(1), 3);
     }
     const key = fuelKey(entry);
     if (fuelKeys.has(key)) {

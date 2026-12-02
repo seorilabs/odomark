@@ -1,4 +1,4 @@
-import { monthKey } from "./dates";
+import { addMonths, monthKey } from "./dates";
 import type { GarageState, IsoDate } from "./model";
 import { odometerReadings } from "./odometer";
 import { roundTo } from "./units";
@@ -39,9 +39,17 @@ export function monthlyCosts(state: GarageState, vehicleId: string, period: Cost
   for (const e of state.expenses) {
     if (e.vehicleId === vehicleId && inPeriod(e.dateIso, period)) bucket(e.dateIso).other += e.amount;
   }
-  return [...months.values()]
-    .sort((a, b) => a.month.localeCompare(b.month))
-    .map((row) => ({ month: row.month, fuel: roundTo(row.fuel, 2), service: roundTo(row.service, 2), other: roundTo(row.other, 2) }));
+  const keys = [...months.keys()].sort();
+  const first = keys[0];
+  const last = keys[keys.length - 1];
+  if (first === undefined || last === undefined) return [];
+  // Months with no spending still get a zero row, so bars are evenly spaced in time.
+  const rows: MonthlyCost[] = [];
+  for (let key = first; key <= last; key = monthKey(addMonths(`${key}-01`, 1))) {
+    const row = months.get(key) ?? { month: key, fuel: 0, service: 0, other: 0 };
+    rows.push({ month: key, fuel: roundTo(row.fuel, 2), service: roundTo(row.service, 2), other: roundTo(row.other, 2) });
+  }
+  return rows;
 }
 
 /** Total spend divided by distance driven in the period, both in the vehicle's own units. */

@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
   deleteEntry,
+  nextOdometer,
   parseUserNumber,
   previousOdometer,
   SERVICE_TYPE_IDS,
@@ -45,8 +46,10 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
   const odo = parseUserNumber(odometer);
   const amount = parseUserNumber(cost);
   const prev = previousOdometer(state, vehicle.id, dateIso, entryId);
+  const next = nextOdometer(state, vehicle.id, dateIso, entryId);
   let odoError = validateOptionalNumber(odo);
   if (!odoError && odo !== undefined && prev !== null && odo < prev) odoError = "lower_than_previous";
+  if (!odoError && odo !== undefined && next !== null && odo > next) odoError = "higher_than_next";
   const costError = validateOptionalNumber(amount);
   const typeError = types.length === 0;
   const valid = !odoError && !costError && !typeError;
@@ -91,11 +94,14 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
     afterSave(t("service.saved"));
   }
 
+  const costMessage = costError && (submitted || cost.trim() !== "") ? t(`error.${costError}`) : null;
   const odoMessage =
     odoError && (submitted || odometer.trim() !== "")
       ? odoError === "lower_than_previous"
         ? t("error.lower_than_previous", { value: `${fmt.number(prev ?? 0)} ${dist}` })
-        : t(`error.${odoError}`)
+        : odoError === "higher_than_next"
+          ? t("error.higher_than_next", { value: `${fmt.number(next ?? 0)} ${dist}` })
+          : t(`error.${odoError}`)
       : null;
 
   return (
@@ -120,7 +126,7 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
               testID="service-delete"
             />
           ) : null}
-          <Button label={t("common.save")} onPress={() => void save()} disabled={submitted && !valid} style={styles.flex} testID="service-save" />
+          <Button label={t("common.save")} onPress={() => void save()} disabled={!valid && (submitted || odoMessage !== null || costMessage !== null)} style={styles.flex} testID="service-save" />
         </>
       }
     >
@@ -158,7 +164,7 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
             onChangeText={setCost}
             keyboardType="decimal-pad"
             suffix={vehicle.currency}
-            error={costError && (submitted || cost.trim() !== "") ? t(`error.${costError}`) : null}
+            error={costMessage}
             testID="service-cost"
           />
         </View>

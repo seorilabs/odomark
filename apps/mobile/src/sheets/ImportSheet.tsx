@@ -61,7 +61,11 @@ export function ImportSheet() {
     setPreview(next);
     setUnits({ distanceUnit: next.vehicle.distanceUnit, volumeUnit: next.vehicle.volumeUnit, economyUnit: next.vehicle.economyUnit });
     setNewName(next.vehicle.name ?? fileName.replace(/\.[^.]+$/, "").slice(0, 40));
-    setTarget("new");
+    // Importing the same file again should land on the vehicle it made last time, where
+    // duplicates are skipped, instead of creating a second car with the same records.
+    const fileVehicle = next.vehicle.name?.trim().toLocaleLowerCase();
+    const sameName = fileVehicle ? vehicles.find((v) => v.name.trim().toLocaleLowerCase() === fileVehicle) : undefined;
+    setTarget(sameName?.id ?? "new");
     setStep("preview");
   }
 

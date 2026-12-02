@@ -23,10 +23,14 @@ const LOCALE_TAGS: Record<SupportedLocale, string> = {
 export interface Formatter {
   locale: SupportedLocale;
   number: (value: number, maxFraction?: number) => string;
+  /** Fuel economy with a fixed number of decimals, so 7.0 never shows as 7 next to 6.6. */
+  economy: (value: number) => string;
   money: (value: number, currency: string) => string;
   date: (iso: string) => string;
   monthTitle: (yyyyMm: string) => string;
   monthShort: (yyyyMm: string) => string;
+  /** Short month with a two-digit year, for charts that span more than one year. */
+  monthShortYear: (yyyyMm: string) => string;
   /** Month and day without the year, for chart axes. */
   shortDate: (iso: string) => string;
   /** Narrow weekday names starting with Sunday. */
@@ -41,6 +45,7 @@ export function createFormatter(locale: SupportedLocale): Formatter {
   const dateFormat = new Intl.DateTimeFormat(tag, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
   const monthTitle = new Intl.DateTimeFormat(tag, { year: "numeric", month: "long", timeZone: "UTC" });
   const monthShort = new Intl.DateTimeFormat(tag, { month: "short", timeZone: "UTC" });
+  const monthShortYear = new Intl.DateTimeFormat(tag, { month: "short", year: "2-digit", timeZone: "UTC" });
   const shortDate = new Intl.DateTimeFormat(tag, { month: "short", day: "numeric", timeZone: "UTC" });
   const weekdayFormat = new Intl.DateTimeFormat(tag, { weekday: "narrow", timeZone: "UTC" });
   // 2023-01-01 was a Sunday.
@@ -62,6 +67,16 @@ export function createFormatter(locale: SupportedLocale): Formatter {
       }
       return f.format(value);
     },
+    economy(value) {
+      const digits = value >= 100 ? 0 : 1;
+      const key = -1 - digits;
+      let f = numberCache.get(key);
+      if (!f) {
+        f = new Intl.NumberFormat(tag, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        numberCache.set(key, f);
+      }
+      return f.format(value);
+    },
     money(value, currency) {
       let f = moneyCache.get(currency);
       if (!f) {
@@ -77,6 +92,7 @@ export function createFormatter(locale: SupportedLocale): Formatter {
     date: (iso) => dateFormat.format(toDate(iso)),
     monthTitle: (yyyyMm) => monthTitle.format(toDate(`${yyyyMm}-01`)),
     monthShort: (yyyyMm) => monthShort.format(toDate(`${yyyyMm}-01`)),
+    monthShortYear: (yyyyMm) => monthShortYear.format(toDate(`${yyyyMm}-01`)),
     shortDate: (iso) => shortDate.format(toDate(iso)),
   };
 }

@@ -12,11 +12,14 @@ export interface LinePoint {
   value: number;
 }
 
+/** A floor on the span keeps a 0.2 mpg wobble from looking like a cliff. */
 function niceRange(values: number[]): [number, number] {
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const pad = (max - min || Math.abs(max) || 1) * 0.15;
-  return [Math.max(0, min - pad), max + pad];
+  const span = Math.max(max - min, Math.abs(max) * 0.2, 1) * 1.3;
+  const mid = (min + max) / 2;
+  const lo = Math.max(0, mid - span / 2);
+  return [lo, lo + span];
 }
 
 /**
@@ -86,6 +89,11 @@ export function LineChart({
           {[0, 0.5, 1].map((f) => (
             <Line key={f} x1={left} x2={width - right} y1={top + f * (height - top - bottom)} y2={top + f * (height - top - bottom)} stroke={p.line} strokeWidth={1} />
           ))}
+          {[hi, lo].map((v, i) => (
+            <SvgText key={`axis${i}`} x={width - right} y={y(v) - 4} fill={p.textMuted} fontSize={LABEL_SIZE} fontFamily={CHART_FONT} textAnchor="end">
+              {formatValue(v)}
+            </SvgText>
+          ))}
           {average !== null ? (
             <>
               <Line x1={left} x2={width - right} y1={y(average)} y2={y(average)} stroke={p.textMuted} strokeWidth={1} strokeDasharray="4 4" />
@@ -154,6 +162,12 @@ export function StackedBars({
   const barWidth = Math.min(28, slot * 0.6);
   const scale = (v: number) => (v / max) * (height - top - bottom);
   const maxIndex = totals.indexOf(Math.max(...totals));
+  const shownLabels = pickAxisLabels(bars.map((b) => b.label), (i) => slot * i + slot / 2, width);
+  // Centred labels on the first and last bar are pulled in so they are never clipped.
+  const labelX = (cx: number, label: string) => {
+    const half = (label.length * LABEL_SIZE * 0.62) / 2;
+    return Math.min(Math.max(cx, half), width - half);
+  };
 
   return (
     <View testID={testID}>
@@ -177,8 +191,8 @@ export function StackedBars({
                       {formatValue(totals[i]!)}
                     </SvgText>
                   ) : null}
-                  {bars.length <= 6 || i % Math.ceil(bars.length / 6) === 0 || i === bars.length - 1 ? (
-                    <SvgText x={cx} y={height - 6} fill={p.textMuted} fontSize={LABEL_SIZE} fontFamily={CHART_FONT} textAnchor="middle">
+                  {shownLabels.has(i) ? (
+                    <SvgText x={labelX(cx, bar.label)} y={height - 6} fill={p.textMuted} fontSize={LABEL_SIZE} fontFamily={CHART_FONT} textAnchor="middle">
                       {bar.label}
                     </SvgText>
                   ) : null}

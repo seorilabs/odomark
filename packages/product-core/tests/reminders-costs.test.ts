@@ -112,6 +112,21 @@ describe("costs", () => {
     ]);
   });
 
+  it("fills months without costs with zero rows so the chart keeps a steady time axis", () => {
+    const gappy = garageWith({
+      fuel: [
+        fill(10000, 40, { dateIso: "2025-12-03", totalCost: 60 }),
+        fill(10600, 40, { dateIso: "2026-03-02", totalCost: 64 }),
+      ],
+    });
+    expect(monthlyCosts(gappy, "car").map((r) => [r.month, r.fuel])).toEqual([
+      ["2025-12", 60],
+      ["2026-01", 0],
+      ["2026-02", 0],
+      ["2026-03", 64],
+    ]);
+  });
+
   it("divides total cost by distance driven in the vehicle unit", () => {
     const result = costPerDistance(state, "car");
     expect(result).toEqual({ total: 456, distance: 900, perDistance: 456 / 900 });

@@ -51,7 +51,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((text: string) => {
     setMessage(text);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage(null), 3500);
+    // Longer notes (a refused permission, for example) stay up long enough to read.
+    timer.current = setTimeout(() => setMessage(null), text.length > 60 ? 7000 : 3500);
   }, []);
 
   useEffect(

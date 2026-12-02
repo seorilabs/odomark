@@ -53,13 +53,14 @@ export function StatsScreen() {
 
   const econUnit = economyLabel(vehicle.economyUnit, t);
   const distUnit = distanceLabel(vehicle.distanceUnit, t);
-  const fmtEcon = (v: number) => `${fmt.number(v, v >= 100 ? 0 : 1)} ${econUnit}`;
+  const fmtEcon = (v: number) => `${fmt.economy(v)} ${econUnit}`;
   const money = (v: number) => fmt.money(v, vehicle.currency);
   const maxMonth = data.months.reduce<{ month: string; total: number } | null>((best, m) => {
     const total = m.fuel + m.service + m.other;
     return !best || total > best.total ? { month: m.month, total } : best;
   }, null);
   const hasCosts = data.spent > 0;
+  const spansYears = new Set(data.months.map((m) => m.month.slice(0, 4))).size > 1;
 
   return (
     <View style={styles.flex} testID="stats-screen">
@@ -73,7 +74,7 @@ export function StatsScreen() {
             <Text accessibilityRole="header" style={[TYPE.heading, { color: p.text }]}>
               {t("stats.economy")}
             </Text>
-            {data.points.length >= 2 ? (
+            {data.points.length >= 1 ? (
               <>
                 {data.average !== null ? (
                   <View>
@@ -108,7 +109,7 @@ export function StatsScreen() {
             {hasCosts ? (
               <StackedBars
                 testID="cost-chart"
-                bars={data.months.map((m) => ({ label: fmt.monthShort(m.month), values: { fuel: m.fuel, service: m.service, other: m.other } }))}
+                bars={data.months.map((m) => ({ label: spansYears ? fmt.monthShortYear(m.month) : fmt.monthShort(m.month), values: { fuel: m.fuel, service: m.service, other: m.other } }))}
                 series={[
                   { key: "fuel", label: t("stats.fuel"), color: p.fuel },
                   { key: "service", label: t("stats.service"), color: p.service },

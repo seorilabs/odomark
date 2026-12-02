@@ -62,6 +62,13 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
   const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>(existing?.volumeUnit ?? defaults.volumeUnit);
   const [economyUnit, setEconomyUnit] = useState<EconomyUnit>(existing?.economyUnit ?? defaults.economyUnit);
   const [currency, setCurrency] = useState(existing?.currency ?? defaults.currency);
+  // Amounts are stored as plain numbers, so a new currency only relabels them. Say so when it matters.
+  const relabelsAmounts =
+    !!existing &&
+    currency.trim().toUpperCase() !== existing.currency &&
+    (state.fuel.some((f) => f.vehicleId === existing.id && f.totalCost !== undefined) ||
+      state.services.some((s) => s.vehicleId === existing.id && s.cost !== undefined) ||
+      state.expenses.some((e) => e.vehicleId === existing.id));
   const [submitted, setSubmitted] = useState(false);
 
   const yearNumber = year.trim() === "" ? undefined : Number(year);
@@ -189,7 +196,7 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
           onChangeText={(v) => setCurrency(v.toUpperCase())}
           maxLength={3}
           autoCapitalize="characters"
-          hint={t("vehicle.currencyHint")}
+          hint={relabelsAmounts ? t("vehicle.currencyNotConverted") : t("vehicle.currencyHint")}
           error={submitted ? errors.currency : null}
           testID="vehicle-currency"
         />

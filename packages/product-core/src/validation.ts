@@ -30,13 +30,17 @@ export function resolveFuelAmounts(input: FuelAmounts): FuelAmounts {
   return out;
 }
 
-export type FieldError = "required" | "invalid" | "negative" | "not_positive" | "lower_than_previous";
+export type FieldError = "required" | "invalid" | "negative" | "not_positive" | "lower_than_previous" | "higher_than_next";
 
 export interface FillUpDraft extends FuelAmounts {
   odometer?: number;
 }
 
-export function validateFillUp(draft: FillUpDraft, previousOdometer: number | null): Partial<Record<"odometer" | "volume" | "totalCost" | "unitPrice", FieldError>> {
+export function validateFillUp(
+  draft: FillUpDraft,
+  previousOdometer: number | null,
+  nextOdometer: number | null = null,
+): Partial<Record<"odometer" | "volume" | "totalCost" | "unitPrice", FieldError>> {
   const errors: Partial<Record<"odometer" | "volume" | "totalCost" | "unitPrice", FieldError>> = {};
   const odometer = draft.odometer;
   if (odometer === undefined) {
@@ -47,6 +51,8 @@ export function validateFillUp(draft: FillUpDraft, previousOdometer: number | nu
     errors.odometer = "negative";
   } else if (previousOdometer !== null && odometer < previousOdometer) {
     errors.odometer = "lower_than_previous";
+  } else if (nextOdometer !== null && odometer > nextOdometer) {
+    errors.odometer = "higher_than_next";
   }
 
   const amounts = resolveFuelAmounts(draft);

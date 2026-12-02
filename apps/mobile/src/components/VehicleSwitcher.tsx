@@ -11,7 +11,7 @@ export function VehicleSwitcher({ showAdd = true }: { showAdd?: boolean }) {
   const vehicles = state.vehicles.filter((v) => !v.archived);
   if (vehicles.length <= 1 && !showAdd) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} accessibilityRole="tablist">
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.row} accessibilityRole="tablist">
       {vehicles.map((v) => (
         <Chip key={v.id} testID={`vehicle-chip-${v.id}`} label={v.name} selected={v.id === vehicle?.id} onPress={() => garage.update((s) => selectVehicle(s, v.id))} />
       ))}
@@ -21,5 +21,7 @@ export function VehicleSwitcher({ showAdd = true }: { showAdd?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  // A horizontal ScrollView grows to fill a flex column (History) unless told not to.
+  bar: { flexGrow: 0, flexShrink: 0 },
   row: { gap: SPACE.sm, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.xs },
 });

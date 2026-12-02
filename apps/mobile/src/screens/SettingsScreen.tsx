@@ -16,7 +16,12 @@ import { useApp } from "../state/AppContext";
 import { serviceTypeLabel, vehicleSubtitle } from "../state/format";
 import { SPACE, TYPE, usePalette } from "../theme/tokens";
 
-const PRIVACY_POLICY_URL = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL || "https://www.seorilabs.com/privacy/";
+/** Odomark's own policy page: Korean for Korean, English for every other language. */
+function privacyPolicyUrl(locale: string): string {
+  const override = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL;
+  if (override) return override;
+  return locale === "ko" ? "https://www.seorilabs.com/apps/odomark/privacy/" : "https://www.seorilabs.com/en/apps/odomark/privacy/";
+}
 
 function fileSlug(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "vehicle";
@@ -48,7 +53,8 @@ export function SettingsScreen() {
 
   const backup = () =>
     guarded(async () => {
-      const json = serializeGarageBackup(state, Date.now());
+      // The file records its own date, so restoring it shows when the backup was made.
+      const json = serializeGarageBackup({ ...state, settings: { ...state.settings, lastManualBackupIso: today } }, Date.now());
       const shared = await shareTextFile(`odomark-backup-${today}.json`, json, "application/json", t("settings.backup"));
       if (shared) {
         garage.update((s) => ({ ...s, settings: { ...s.settings, lastManualBackupIso: today } }));
@@ -196,7 +202,7 @@ export function SettingsScreen() {
               <Divider />
             </>
           ) : null}
-          <ListRow title={t("settings.policy")} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} testID="settings-policy" />
+          <ListRow title={t("settings.policy")} onPress={() => void Linking.openURL(privacyPolicyUrl(fmt.locale))} testID="settings-policy" />
           <Divider />
           <ListRow icon="trash" title={t("settings.deleteAll")} onPress={deleteAll} tone={p.danger} testID="settings-delete-all" />
         </Card>

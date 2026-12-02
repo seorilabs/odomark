@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
   deleteEntry,
@@ -14,6 +14,7 @@ import { TextField, ToggleRow } from "../components/Field";
 import { useFeedback } from "../components/Feedback";
 import { Sheet } from "../components/Sheet";
 import { Button, Card, Chip, ChipRow } from "../components/ui";
+import { getNotificationPermission } from "../platform/notifications";
 import { useApp } from "../state/AppContext";
 import { distanceLabel, serviceTypeLabel } from "../state/format";
 import { newId } from "../state/useGarage";
@@ -87,6 +88,17 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
     else preview = t("reminderSheet.nextDate", { date: dateText ?? "" });
   }
 
+  // Show the "notifications are off" note as soon as the sheet opens, without prompting.
+  useEffect(() => {
+    let active = true;
+    void getNotificationPermission().then((status) => {
+      if (active && status === "denied") setDenied(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   async function onNotifyChange(value: boolean) {
     setNotify(value);
     if (value) setDenied((await ensureNotificationPermission()) === "denied");
@@ -95,10 +107,11 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
   async function save() {
     setSubmitted(true);
     if (!valid) return;
-    if (notify) setDenied((await ensureNotificationPermission()) === "denied");
+    const permission = notify ? await ensureNotificationPermission() : undefined;
     garage.update((s) => upsertReminder(s, { ...draft, id: editing?.id ?? newId() }));
     closeSheet();
-    toast(t("reminderSheet.saved"));
+    // The sheet closes on save, so a refused permission has to be said in the toast.
+    toast(permission === "denied" ? t("reminderSheet.notifyDenied") : t("reminderSheet.saved"));
   }
 
   const intervalError = submitted && missing ? t("error.interval") : null;

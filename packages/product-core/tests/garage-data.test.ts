@@ -7,7 +7,9 @@ import {
   deleteVehicle,
   deserializeGarage,
   exportCsvFiles,
+  nextOdometer,
   parseGarageBackup,
+  previousOdometer,
   serializeGarage,
   serializeGarageBackup,
   SERVICE_TYPE_IDS,
@@ -29,6 +31,21 @@ describe("garage operations", () => {
     );
     expect(state.vehicles).toHaveLength(1);
     expect(state.settings.selectedVehicleId).toBe(state.vehicles[0]!.id);
+  });
+
+  it("finds the readings just before and just after a date, skipping the entry being edited", () => {
+    const state = garageWith({
+      fuel: [
+        fill(1000, 40, { dateIso: "2026-01-01" }),
+        fill(1400, 40, { dateIso: "2026-02-01" }),
+        fill(1900, 40, { dateIso: "2026-03-01" }),
+      ],
+      services: [service("2026-02-15", 1650, ["engine_oil"])],
+    });
+    expect(previousOdometer(state, "car", "2026-02-10")).toBe(1400);
+    expect(nextOdometer(state, "car", "2026-02-10")).toBe(1650);
+    expect(nextOdometer(state, "car", "2026-02-01", "f-1400")).toBe(1650);
+    expect(nextOdometer(state, "car", "2026-03-01")).toBeNull();
   });
 
   it("upserts and deletes entries and cascades vehicle deletion", () => {

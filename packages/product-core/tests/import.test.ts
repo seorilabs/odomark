@@ -251,6 +251,10 @@ describe("merge", () => {
     const car = first.state.vehicles[0]!;
     expect(car).toMatchObject({ name: "Roadster", distanceUnit: "mi", volumeUnit: "L", economyUnit: "mpgUK", currency: "GBP", make: "Acme", year: 2004 });
     expect(first.state.settings.selectedVehicleId).toBe(car.id);
+    // Prices are worked out from total and volume, then kept to three decimals for export.
+    for (const f of first.state.fuel) {
+      if (f.unitPrice !== undefined) expect(Math.round(f.unitPrice * 1000) / 1000).toBe(f.unitPrice);
+    }
 
     const again = mergeImport(first.state, preview, { kind: "existing", vehicleId: car.id }, newId, "2026-12-02");
     expect(again.added).toEqual({ fuel: 0, services: 0, expenses: 0 });

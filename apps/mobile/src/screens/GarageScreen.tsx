@@ -26,7 +26,8 @@ export function statusColor(status: ReminderEvaluation["status"], p: Palette): s
 export function describeReminder(e: ReminderEvaluation, vehicle: Vehicle, t: Translate, fmt: Formatter): { headline: string; detail: string[] } {
   const unit = distanceLabel(vehicle.distanceUnit, t);
   if (e.status === "never_done") {
-    return { headline: t("status.never_done"), detail: [t("reminder.neverDone", { service: serviceTypeLabel(e.rule.serviceTypeId, t) })] };
+    // The status pill already says "Not logged yet", so the card leads with what to do.
+    return { headline: t("reminder.neverDone", { service: serviceTypeLabel(e.rule.serviceTypeId, t) }), detail: [] };
   }
   const distanceText =
     e.remainingDistance === undefined
@@ -42,8 +43,15 @@ export function describeReminder(e: ReminderEvaluation, vehicle: Vehicle, t: Tra
         : e.remainingDays === 0
           ? t("reminder.dueToday")
           : t("reminder.daysOver", { count: Math.abs(e.remainingDays) });
+  // An estimated date says nothing once the distance has already run out.
   const dateText =
-    e.nextDueIso === undefined ? null : e.primary === "date" ? t("reminder.dueOn", { date: fmt.date(e.nextDueIso) }) : t("reminder.around", { date: fmt.date(e.nextDueIso) });
+    e.nextDueIso === undefined
+      ? null
+      : e.primary === "date"
+        ? t("reminder.dueOn", { date: fmt.date(e.nextDueIso) })
+        : e.status === "overdue"
+          ? null
+          : t("reminder.around", { date: fmt.date(e.nextDueIso) });
   const distanceFirst = e.primary !== "date" && distanceText !== null;
   const headline = (distanceFirst ? distanceText : (daysText ?? distanceText)) ?? t(`status.${e.status}`);
   const other = distanceFirst ? daysText : daysText ? distanceText : null;
@@ -93,7 +101,7 @@ export function GarageScreen() {
   if (data.lastValue !== null && data.prevValue !== null) {
     const delta = data.lastValue - data.prevValue;
     const rounded = Number(Math.abs(delta).toFixed(economyDecimals(data.lastValue)));
-    const value = `${fmt.number(rounded, 1)} ${economyUnit}`;
+    const value = `${fmt.economy(rounded)} ${economyUnit}`;
     if (rounded === 0) comparison = t("garage.same");
     else comparison = (delta > 0) === higherIsBetter(vehicle.economyUnit) ? t("garage.better", { delta: value }) : t("garage.worse", { delta: value });
   }
@@ -124,7 +132,7 @@ export function GarageScreen() {
             {data.reminders.length < VISIBLE_REMINDERS ? (
               <Card testID="reminder-not-set">
                 <View style={styles.cardTop}>
-                  <Text style={[TYPE.heading, { color: p.text, flex: 1 }]}>{t("garage.setReminder")}</Text>
+                  <Text style={[TYPE.heading, { color: p.text, flex: 1 }]}>{t("garage.addReminderHint")}</Text>
                   <StatusPill label={t("garage.notSet")} color={p.textMuted} />
                 </View>
                 <Text style={[TYPE.caption, { color: p.textMuted }]}>{t("garage.notSetBody")}</Text>
@@ -147,12 +155,12 @@ export function GarageScreen() {
                 {data.lastValue !== null ? (
                   <>
                     <Text style={[TYPE.title, TABULAR, { color: p.text }]}>
-                      {fmt.number(data.lastValue, economyDecimals(data.lastValue))} <Text style={[TYPE.label, { color: p.textMuted }]}>{economyUnit}</Text>
+                      {fmt.economy(data.lastValue)} <Text style={[TYPE.label, { color: p.textMuted }]}>{economyUnit}</Text>
                     </Text>
                     {comparison ? <Text style={[TYPE.caption, { color: p.textMuted }]}>{comparison}</Text> : null}
                     {data.average !== null ? (
                       <Text style={[TYPE.caption, TABULAR, { color: p.textMuted }]}>
-                        {t("garage.average", { value: `${fmt.number(data.average, economyDecimals(data.average))} ${economyUnit}` })}
+                        {t("garage.average", { value: `${fmt.economy(data.average)} ${economyUnit}` })}
                       </Text>
                     ) : null}
                   </>

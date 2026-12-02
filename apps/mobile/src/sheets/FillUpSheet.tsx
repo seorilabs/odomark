@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import {
   computeSegments,
   deleteEntry,
+  nextOdometer,
   parseUserNumber,
   previousOdometer,
   resolveFuelAmounts,
@@ -44,8 +45,9 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
   const { toast } = useFeedback();
 
   const prev = previousOdometer(state, vehicle.id, dateIso, entryId);
+  const next = nextOdometer(state, vehicle.id, dateIso, entryId);
   const draft = { odometer: parseUserNumber(odometer), volume: parseUserNumber(volume), totalCost: parseUserNumber(total), unitPrice: parseUserNumber(price) };
-  const errors = validateFillUp(draft, prev);
+  const errors = validateFillUp(draft, prev, next);
   const amounts = resolveFuelAmounts(draft);
   const valid = Object.keys(errors).length === 0;
   const dist = distanceLabel(vehicle.distanceUnit, t);
@@ -55,8 +57,17 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
     const error = errors[key];
     if (!error || (!submitted && typed.trim() === "")) return null;
     if (error === "lower_than_previous") return t("error.lower_than_previous", { value: `${fmt.number(prev ?? 0)} ${dist}` });
+    if (error === "higher_than_next") return t("error.higher_than_next", { value: `${fmt.number(next ?? 0)} ${dist}` });
     return t(`error.${error}`);
   };
+
+  // Save turns off as soon as a typed value shows an error, not only after the first tap.
+  const errorShown = [
+    shownError("odometer", odometer),
+    shownError("volume", volume),
+    shownError("totalCost", total),
+    shownError("unitPrice", price),
+  ].some((message) => message !== null);
 
   const calculated = useMemo(() => {
     if (draft.volume === undefined && amounts.volume !== undefined) return t("fuel.calculated", { value: `${fmt.number(amounts.volume, 2)} ${vol}` });
@@ -86,7 +97,7 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
     const segment = computeSegments(next.fuel.filter((f) => f.vehicleId === vehicle.id), vehicle).find((s) => s.endEntryId === entry.id);
     if (segment) {
       const value = segmentEconomy(segment, vehicle);
-      afterSave(t("fuel.savedEconomy", { value: `${fmt.number(value, value >= 100 ? 0 : 1)} ${economyLabel(vehicle.economyUnit, t)}` }));
+      afterSave(t("fuel.savedEconomy", { value: `${fmt.economy(value)} ${economyLabel(vehicle.economyUnit, t)}` }));
     } else {
       afterSave(t("fuel.saved"));
     }
@@ -114,7 +125,7 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
               testID="fill-up-delete"
             />
           ) : null}
-          <Button label={t("common.save")} onPress={save} disabled={submitted && !valid} style={styles.flex} testID="fill-up-save" />
+          <Button label={t("common.save")} onPress={save} disabled={!valid && (submitted || errorShown)} style={styles.flex} testID="fill-up-save" />
         </>
       }
     >

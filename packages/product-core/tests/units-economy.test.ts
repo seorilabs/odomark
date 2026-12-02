@@ -85,5 +85,7 @@ describe("fill-up input", () => {
     expect(validateFillUp({ odometer: Number.NaN }, null)).toEqual({ odometer: "invalid", volume: "required" });
     expect(validateFillUp({ odometer: 48200, volume: 38, totalCost: -3 }, 48102)).toEqual({ totalCost: "negative" });
     expect(validateFillUp({ odometer: 48200, volume: 38 }, 48102)).toEqual({});
+    expect(validateFillUp({ odometer: 48200, volume: 38 }, 48102, 48150)).toEqual({ odometer: "higher_than_next" });
+    expect(validateFillUp({ odometer: 48120, volume: 38 }, 48102, 48150)).toEqual({});
   });
 });

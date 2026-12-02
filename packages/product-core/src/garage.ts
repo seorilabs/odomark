@@ -93,6 +93,16 @@ export function timeline(state: GarageState, vehicleId: string, kind?: EntryKind
 }
 
 /** Highest odometer recorded on or before `dateIso`, excluding `exceptId`, for input validation. */
+/** Lowest reading logged on a later date, so a back-dated entry can't jump ahead of it. */
+export function nextOdometer(state: GarageState, vehicleId: string, dateIso: IsoDate, exceptId?: string): number | null {
+  let best: number | null = null;
+  for (const e of [...state.fuel, ...state.services]) {
+    if (e.vehicleId !== vehicleId || e.id === exceptId || e.dateIso <= dateIso || e.odometer === undefined) continue;
+    best = best === null ? e.odometer : Math.min(best, e.odometer);
+  }
+  return best;
+}
+
 export function previousOdometer(state: GarageState, vehicleId: string, dateIso: IsoDate, exceptId?: string): number | null {
   let best: number | null = null;
   for (const e of state.fuel) {

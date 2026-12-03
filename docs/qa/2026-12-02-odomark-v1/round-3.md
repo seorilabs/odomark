@@ -166,3 +166,32 @@
 - 12의 나머지(선택 안 된 칩과 보조 버튼 테두리 1.29~1.43:1): 칩과 버튼은 글자로 식별되어 테두리가 식별에 필요하지 않다.
 - 13. 스토어 스크린샷의 광고 배너: 개발 빌드의 배너는 "Adaptive banner (test slot)" 자리표시자라 실제 광고 모습이 아니다. 자리표시자를 넣으면 오히려 실제 앱과 달라진다.
 - 실기기 항목은 검수자 목록을 AC-8과 함께 실기기 확인 요청에 넣는다.
+
+### 검수자 재확인
+
+- 시작·종료 시각·후보 SHA: 2026-12-03T03:08:43Z ~ 2026-12-03T03:22:36Z(KST 12:08:43 ~ 12:22:36), `46a004d`(`46a004d1fbdef56499ea488c7cf75839ea072ea4`, 브랜치 `feat/odomark-v1`). 시작과 끝 모두 HEAD가 `46a004d`이고 `git status --short`가 비어 있었으며, 끝에 `git diff 46a004d HEAD -- apps packages play-store`도 비어 있었다. 검수자는 저장소 파일을 하나도 바꾸지 않았다. 스토어 이미지는 캡처 스크립트의 사본으로 증거 폴더에 다시 찍었다. 개발 서버 `http://localhost:8091`은 끝에도 200이었고 검수자는 서버를 건드리지 않았다.
+- 범위와 환경: 조정자가 정한 대로 문제 1, 2, 6, 10, 11, 12와 이번 수정(광고 타이머, 칩 비활성, History 부제목, 정비 이력서) 주변의 회귀만 봤다. 고치지 않은 3, 4, 5, 7, 8, 9, 13과 12의 나머지(칩과 보조 버튼 테두리)는 구현자가 남긴 이유를 받아들이고 다시 보지 않았다. 공용 Playwright 1.63.0과 Chromium 153.0.8010.12(headless)로 항목마다 새 브라우저 컨텍스트를 열었고, 로캘과 시간대는 3회차와 같이 언어에 맞췄다(10, 11번은 15개 언어 모두). 데이터는 3회차 en 백업(`files/01-en-light-390-odomark-backup-2026-12-02.json`)과 1만 건 백업(`files/05-10k-backup.json`)이다. 증거는 `scratchpad/qa/round-3/recheck/`의 `scripts/`, `shots/`(31장), `contact/`(3장), `dumps/`(9개), `files/`, `logs/`에 있고, 아래 경로는 이 폴더 기준이다. 재확인 중 콘솔 오류는 0건이다.
+
+- 기능 판정: passed
+- UX 판정: passed
+
+다시 본 6건이 모두 해결됐고, 수정 주변에서 회귀를 찾지 못했다. 아래 "남은 것"은 모두 사소한 관찰이라 판정에 반영하지 않았다.
+
+| 문제 | 판정 | 재확인한 내용 | 남은 것과 증거 |
+|---|---|---|---|
+| 1. 막 연 시트 위의 전면 광고 판정 | 해결 | 3회차와 같은 절차를 썼다. 두 번째 실행에서 주유 1건을 저장하고, 다음 저장 0.38초 뒤 Add a record나 Log fill-up 시트를 열었다. 두 경우 모두 판정이 0건이다(3회차는 682 ms에 `shown: true`). 시트를 닫고 다시 저장하면 판정이 표시로 나온다. 건너뛴 저장은 행동 수에 들어가지 않는다. 같은 시점에 연 시트를 0.7초 전에 닫으면(저장 클릭 467 ms, 581 ms 뒤) 판정이 668~672 ms에 정상으로 나오고(표시), 1.67초 뒤에 닫으면 건너뛴다. 저장 0.46초 뒤 Settings 탭의 Delete all data로 확인창을 열어도 판정은 0건이고, Cancel 뒤 차량 3대가 그대로다. 정비 저장 뒤 "Remind you next time?"이 열린 2초 동안도 판정은 0건이다. Not now를 누르면 723 ms 뒤 판정이 나온다(표시). Set reminder를 누르면 규칙 시트가 열린 동안 0건이고 규칙 저장 뒤에도 0건이다. 이 경로의 저장은 수정 전에도 세지 않았다. 그냥 저장했을 때 빈도 가드는 전과 같다. 첫 세션은 `first_session_exempt` 2건, 두 번째 세션은 `min_actions_not_met`, 표시, `min_actions_not_met`, `cooldown` 순이고, 판정은 저장 클릭 679~682 ms 뒤에 나온다. | 판정을 건너뛴 저장은 빈도 계산에서 빠지므로 광고가 조금 덜 나올 뿐이다. 참고(웹, 이번 수정과 무관): 시트를 연 뒤 0.15초 안에 누른 Escape는 포커스가 아직 여는 버튼에 있어 시트를 닫지 못한다. 0.3초부터는 포커스가 시트로 들어가 닫히고, 입력 뒤 Escape는 Discard 확인창을 띄운다. `Sheet.tsx`는 이번 diff에서 바뀌지 않았고 사람이 누를 수 없는 간격이라 문제로 보지 않는다. 처음에 Escape로 잰 "열고 바로 닫기"와 "입력 뒤 Discard" 시도는 이 때문에 시트가 닫히지 않아, 닫기 버튼과 Delete all data 확인창으로 다시 쟀다. 증거: `dumps/r1-ads-observations.json`, `dumps/r1b-dialog-observations.json`, `dumps/r1c-close-observations.json`, `dumps/r1d-escape-observations.json`, `shots/r1-ads-b-add-record-open.png`, `shots/r1-ads-e-not-now-prompt.png`, `shots/r1b-dialog-delete-all-open.png` |
+| 2. 연비 차트 점 key 겹침 | 해결 | 1만 건을 시드한 en, vi, ko에서 Stats의 두 차량마다 6개월, 12개월, 전체 기간을 열었다(18화면). "same key" 경고를 포함해 콘솔 오류가 0건이다. 연비 점 수는 76, 152, 3,348로 세 언어와 두 차량에서 같고, 빠지거나 겹친 점이 없다. | 비용 막대 key(`Charts.tsx`의 `bar.label + i`)는 구분자 없는 방식 그대로다. 이번 18화면에서는 경고가 없었지만, 라벨이 숫자로 끝나는 언어에서는 이론상 겹칠 수 있다(사소). 증거: `dumps/r2-chart-observations.json`, `shots/r2-chart-en-Long-Hauler-all.png` |
+| 6. 손상 사본 누적 | 해결 | 잘못된 JSON(fr 다크), 모양이 틀린 기록(en), schemaVersion 2(de)를 각각 세 번 열었다. 사본 키는 매번 `garage.v1.corrupt` 하나이고 내용이 원본과 같으며, 원본 키도 남는다. 복구 화면에서 백업이 아닌 파일은 "Ce fichier n'est pas une sauvegarde Odomark."로 거절되고 상태가 그대로다. 백업을 복원하면 상태가 백업과 같다. 새로 시작은 확인창 취소면 복구 화면에 남고, 확인하면 첫 화면이다. 다시 열면 각각 Garage와 첫 화면이다. 복원이나 새로 시작 뒤에도 사본 1개가 원본 그대로 남는다(구현자 설명과 같음). | 사본을 화면에서 보거나 내보낼 방법은 여전히 없다. 고정 키 하나라 나중에 다른 손상이 생기면 앞 사본이 새 사본으로 바뀐다. 둘 다 사소하다. 증거: `dumps/r6-corrupt-observations.json`, `shots/r6-corrupt-*-screen.png`, `shots/r6-corrupt-*-after-reopen.png` |
+| 10. ja, zh 나열 구분자 | 해결 | 항목 2개짜리 정비 행(Engine oil, Oil filter)을 History에서 봤다. ja "エンジンオイル、オイルフィルター", zh-Hans "机油、机油滤芯", zh-Hant "機油、機油芯"이고, 나머지 12개 언어는 ", "다(ko "엔진오일, 오일 필터", de "Motoröl, Ölfilter" 등). 정비 이력서(웹 HTML)의 작업 칸도 ja, zh-Hans, zh-Hant는 "、", en, ko, de는 ", "다. 6개 언어 모두 "Service history created"(번역)가 뜬다. | 없음. 증거: `dumps/r10-11-observations.json`, `files/r10-11-*-odomark-service-history-commuter.html`, `shots/r10-11-*-history.png`, `contact/r10-11-history.png` |
+| 11. "US gal" 줄바꿈 | 해결 | 15개 언어 History(360x640)에서 공백이 든 단위("US gal", "gal (US)", "미국 갤런")는 모두 줄바꿈 없는 공백으로 들어가고, 일반 공백으로 든 단위는 0건이다. 화면에서도 en "32,560 mi ·" 다음 줄이 "10.2 US gal"이고, ko "10.2 미국 갤런", de와 fr "10,2 gal (US)"가 한 덩어리로 줄을 바꾼다. 휴대전화 스토어 이미지 `04-history.png`는 "Nov 17, 2026 · 50,888 mi ·" 다음 줄이 "9.52 US gal"이다. 후보 SHA에서 다시 찍은 19장(휴대전화 6장, 7인치 6장, 10인치 6장, 대표 이미지)이 모두 저장소 파일과 픽셀까지 같다. 15개 언어 History에서 잘린 글자는 0건이다. | 공백이 없는 CJK 단위는 글자 사이에서 줄이 바뀐다(ja "10.2 米ガ"와 "ロン", zh-Hant "5.5 美"와 "制加侖"). 일본어와 중국어 줄바꿈 관례상 허용되는 범위라 새 문제로 보지 않는다. 증거: `contact/store-phone-04-before-after.png`, `dumps/store-diff.json`, `files/store-recapture/`, `shots/r10-11-ja-history.png` |
+| 12. 잠긴 단위 칩 | 해결 | 다크 390x844에서 기록이 있는 Commuter의 편집 시트를 봤다. km, mi, L, US gal, UK gal 5개가 `aria-disabled=true`, `tabindex=-1`이고, 접근성 트리에서 disabled이며 선택 상태(mi, US gal)는 유지된다. 클릭, Space, Enter로 선택이 바뀌지 않는다. Tab은 연료 칩에서 단위 칩을 건너 표시 단위 칩으로 간다. 비활성 컨트롤이라 글자 대비 4.15:1은 WCAG 1.4.3의 예외다. 연료, 표시 단위, 통화 칩은 활성이고 눌러 바뀐다. 닫으면 Discard 확인창이 뜨고, 버리면 저장값이 그대로다. 손대지 않은 편집 시트는 확인 없이 닫힌다. 새 차량 시트, 기록이 없는 차량 편집, 가져오기 미리보기의 단위 칩은 활성이고, 고른 값(km, UK gal)으로 저장된다. | 칩과 보조 버튼 테두리 1.29~1.43:1은 구현자 이유대로 남겼다(다시 보지 않음). 증거: `dumps/r12-chips-observations.json`, `shots/r12-chips-a-edit-with-records.png`, `shots/r12-chips-b-import-units.png` |
+
+이번 수정 주변의 회귀:
+
+- 광고 타이머: 위 1번처럼 그냥 저장하면 첫 세션 면제, 최소 행동 수, 쿨다운이 3회차와 같은 순서로 나온다. 판정을 건너뛴 뒤 다음 저장에서 가드가 다시 정상 판정한다. 정비 이력서 보상형 흐름은 en, ko, ja, de, zh-Hans, zh-Hant에서 생성까지 끝난다. 증거: `dumps/r1-ads-observations.json`(`a_session1`, `a_session2`, `b_*.next_plain_save`), `dumps/r10-11-observations.json`(`report_toast`)
+- 칩 비활성: 비활성은 기록이 있는 차량의 거리와 연료량 단위에만 걸린다. 같은 칩 부품을 쓰는 연료, 표시 단위, 통화, 가져오기 단위는 Tab 순서와 선택 동작이 그대로다(위 12번).
+- History 부제목: 15개 언어 360x640에서 잘림이 0건이다. en, ko, de, fr, ja, zh-Hant 화면에서 날짜, 주행거리, 상호의 구분점과 줄바꿈이 자연스럽다. 증거: `contact/r10-11-history.png`
+- 정비 이력서: 위 10번처럼 6개 언어에서 생성되고 작업 칸 구분자가 언어에 맞는다. 파일 이름은 `odomark-service-history-commuter.html`(웹)로 3회차와 같다.
+- Stats: 1만 건 전체 기간 화면 모양은 3회차와 같다(축 연도와 점 겹침은 남긴 문제 3). 증거: `shots/r2-chart-en-Long-Hauler-all.png`
+
+실기기에서만 확인할 수 있는 항목은 3회차 목록과 같다. 다음 두 가지를 더한다. 저장 직후 시트를 열 때 네이티브 Modal이 열리는 시점과 0.7초 판정이 실제 AdMob 전면 광고 없이 지나가는지(문제 1), 그리고 TalkBack이 잠긴 단위 칩을 "사용할 수 없음"으로 읽는지(문제 12)다.

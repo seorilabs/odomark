@@ -87,12 +87,15 @@ export function Chip({
   tone,
   multi,
   action,
+  disabled,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   testID?: string;
   tone?: string;
+  /** Shown but locked, such as units once a vehicle has records. */
+  disabled?: boolean;
   /** Several chips of the group can be on at once (a checkbox rather than a radio). */
   multi?: boolean;
   /** The chip does something instead of choosing a value, such as "+ Add vehicle". */
@@ -105,9 +108,11 @@ export function Chip({
       testID={testID}
       accessibilityRole={action ? "button" : multi ? "checkbox" : "radio"}
       aria-checked={action ? undefined : selected}
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
       accessibilityLabel={label}
       onPress={onPress}
-      {...(action ? {} : spaceToPress(onPress))}
+      {...(action || disabled ? {} : spaceToPress(onPress))}
       style={({ pressed }) => [
         styles.chip,
         { borderColor: selected ? accent : p.line, backgroundColor: selected ? p.brandSoft : p.surface, opacity: pressed ? 0.8 : 1 },

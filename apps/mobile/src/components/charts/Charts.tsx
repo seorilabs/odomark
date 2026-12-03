@@ -103,7 +103,7 @@ export function LineChart({
           ) : null}
           <Path d={path} stroke={color} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
           {points.map((pt, i) => (
-            <Circle key={`${pt.label}${i}`} cx={x(i)} cy={y(pt.value)} r={3.5} fill={p.surface} stroke={color} strokeWidth={2} />
+            <Circle key={`p${i}`} cx={x(i)} cy={y(pt.value)} r={3.5} fill={p.surface} stroke={color} strokeWidth={2} />
           ))}
           {points.map((pt, i) =>
             shownLabels.has(i) ? (

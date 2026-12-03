@@ -7,6 +7,7 @@ import {
   deleteVehicle,
   deserializeGarage,
   exportCsvFiles,
+  listSeparator,
   nextOdometer,
   parseGarageBackup,
   previousOdometer,
@@ -162,5 +163,24 @@ describe("storage and backup", () => {
     expect(html).toContain("Engine oil");
     expect(html).toContain("&lt;Bob&#39;s&gt;");
     expect(html).toContain("$50.00");
+  });
+
+  it("joins work items with the locale's list mark", () => {
+    expect(listSeparator("ja")).toBe("、");
+    expect(listSeparator("zh-Hans")).toBe("、");
+    expect(listSeparator("zh-Hant")).toBe("、");
+    expect(listSeparator("en")).toBe(", ");
+    expect(listSeparator("de")).toBe(", ");
+    const html = buildServiceReportHtml(garageWith({ services: [service("2026-01-15", 1200, ["engine_oil", "oil_filter"])] }), "car", {
+      title: "整備履歴",
+      generatedOn: "",
+      columns: { date: "", odometer: "", work: "", shop: "", cost: "" },
+      total: "",
+      serviceTypeLabel: (id) => (id === "engine_oil" ? "エンジンオイル" : "オイルフィルター"),
+      formatMoney: String,
+      formatNumber: String,
+      listSeparator: listSeparator("ja"),
+    });
+    expect(html).toContain("エンジンオイル、オイルフィルター");
   });
 });

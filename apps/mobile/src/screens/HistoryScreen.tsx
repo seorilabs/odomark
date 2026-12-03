@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { SectionList, StyleSheet, Text, View } from "react-native";
-import { timeline, type EntryKind, type TimelineItem, type Vehicle } from "@seorilabs/product-core";
+import { listSeparator, timeline, type EntryKind, type TimelineItem, type Vehicle } from "@seorilabs/product-core";
 import { Chip, ChipRow, Divider, EmptyState, ListRow, ScreenTitle } from "../components/ui";
 import { VehicleSwitcher } from "../components/VehicleSwitcher";
 import { BannerSlot } from "../platform/runtime";
@@ -12,6 +12,8 @@ type Filter = "all" | EntryKind;
 
 /** A no-break space keeps "54,560" and "km" on the same line when the row wraps. */
 function withUnit(value: string, unit: string): string {
+  // Units such as "US gal" keep their own space unbroken too.
+  unit = unit.replace(/ /g, "\u00a0");
   return `${value}\u00a0${unit}`;
 }
 
@@ -30,7 +32,7 @@ function describe(item: TimelineItem, vehicle: Vehicle, t: Translate, fmt: Forma
   if (item.kind === "service") {
     const e = item.entry;
     const work = e.serviceTypeIds.filter((id) => id !== "other").map((id) => serviceTypeLabel(id, t));
-    const title = work.length > 0 ? work.join(", ") : (e.title ?? serviceTypeLabel("other", t));
+    const title = work.length > 0 ? work.join(listSeparator(fmt.locale)) : (e.title ?? serviceTypeLabel("other", t));
     return {
       title,
       subtitle: [date, e.odometer !== undefined ? withUnit(fmt.number(e.odometer), dist) : null, e.shop ?? null].filter(Boolean).join(" · "),

@@ -8,6 +8,13 @@ export interface ServiceReportLabels {
   serviceTypeLabel: (id: string) => string;
   formatMoney: (value: number) => string;
   formatNumber: (value: number) => string;
+  /** Mark between work items, from `listSeparator`. Defaults to ", ". */
+  listSeparator?: string;
+}
+
+/** Japanese and Chinese list items with the ideographic comma; the other supported languages with ", ". */
+export function listSeparator(locale: string): string {
+  return /^(ja|zh)\b/.test(locale) ? "、" : ", ";
 }
 
 export function escapeHtml(text: string): string {
@@ -25,7 +32,7 @@ export function buildServiceReportHtml(state: GarageState, vehicleId: string, la
   const subtitle = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const rows = services
     .map((s) => {
-      const work = [s.serviceTypeIds.filter((id) => id !== "other").map(labels.serviceTypeLabel).join(", "), s.title]
+      const work = [s.serviceTypeIds.filter((id) => id !== "other").map(labels.serviceTypeLabel).join(labels.listSeparator ?? ", "), s.title]
         .filter(Boolean)
         .join(" — ");
       const odometer = s.odometer === undefined ? "" : `${labels.formatNumber(Math.round(s.odometer))} ${vehicle.distanceUnit}`;

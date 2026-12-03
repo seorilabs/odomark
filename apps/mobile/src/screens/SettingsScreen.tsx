@@ -1,14 +1,7 @@
 import React, { useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
-import {
-  buildServiceReportHtml,
-  createEmptyGarage,
-  exportCsvFiles,
-  parseGarageBackup,
-  serializeGarageBackup,
-  type ExportFile,
-} from "@seorilabs/product-core";
+import { buildServiceReportHtml, createEmptyGarage, exportCsvFiles, listSeparator, parseGarageBackup, serializeGarageBackup, type ExportFile } from "@seorilabs/product-core";
 import { useFeedback } from "../components/Feedback";
 import { Card, Divider, ListRow, ScreenTitle, SectionLabel } from "../components/ui";
 import { pickTextFile, sharePdfFromHtml, shareTextFile } from "../platform/files";
@@ -116,6 +109,7 @@ export function SettingsScreen() {
         serviceTypeLabel: (id) => serviceTypeLabel(id, t),
         formatMoney: (v) => fmt.money(v, vehicle.currency),
         formatNumber: (v) => fmt.number(v),
+        listSeparator: listSeparator(fmt.locale),
       });
       if (await sharePdfFromHtml(`odomark-service-history-${fileSlug(vehicle.name)}.pdf`, html, t("report.title"))) toast(t("settings.reportReady"));
     });

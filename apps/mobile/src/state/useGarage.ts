@@ -53,7 +53,8 @@ export function useGarage(): GarageStore {
     }
     if (raw !== null) {
       try {
-        await storage.setString(`${GARAGE_STORAGE_KEY}.corrupt.${Date.now()}`, raw);
+        // One copy, replaced on each open, so a damaged store does not grow every launch.
+        await storage.setString(`${GARAGE_STORAGE_KEY}.corrupt`, raw);
       } catch (error: unknown) {
         console.warn("Odomark: keeping a copy of the damaged data failed", error);
       }

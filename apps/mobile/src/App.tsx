@@ -3,7 +3,7 @@ import { BackHandler, Platform, ScrollView, StyleSheet, Text, useColorScheme, Vi
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { APP_SLUG, createEmptyGarage, parseGarageBackup, planReminderNotifications, type GarageState } from "@seorilabs/product-core";
-import { FeedbackProvider, useFeedback } from "./components/Feedback";
+import { FeedbackProvider, useFeedback, usePendingDialog } from "./components/Feedback";
 import { Icon } from "./components/Icon";
 import { TabBar } from "./components/TabBar";
 import { Button } from "./components/ui";
@@ -55,6 +55,9 @@ function Root() {
   const garage = useGarage();
   const platform = usePlatformBootstrap({ appSlug: APP_SLUG, onHydrate: garage.hydrate });
   const { toast, confirm } = useFeedback();
+  const dialog = usePendingDialog();
+  const dialogOpen = useRef(false);
+  dialogOpen.current = dialog.open;
   const [tab, setTab] = useState<TabKey>("garage");
   const [sheet, setSheet] = useState<SheetRequest | null>(null);
   const [shield, setShield] = useState(false);
@@ -107,7 +110,12 @@ function Root() {
     (message: string) => {
       setSheet(null);
       toast(message);
-      setTimeout(() => void platform.recordCoreTaskCompleted("interstitial_after_save"), INTERSTITIAL_DELAY_MS);
+      // Never put a full-screen ad over something the person just opened: skip it if a sheet or a
+      // dialog is up by the time the delay ends.
+      setTimeout(() => {
+        if (sheetOpen.current || dialogOpen.current) return;
+        void platform.recordCoreTaskCompleted("interstitial_after_save");
+      }, INTERSTITIAL_DELAY_MS);
     },
     [platform, toast],
   );

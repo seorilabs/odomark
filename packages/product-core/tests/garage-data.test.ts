@@ -129,6 +129,12 @@ describe("storage and backup", () => {
     expect(parseGarageBackup(json)).toEqual({ ok: false, error: "unsupported_version" });
   });
 
+  it("calls a JSON file that is not a backup damaged, not newer", () => {
+    expect(parseGarageBackup('{"hello":"world"}')).toEqual({ ok: false, error: "corrupt" });
+    expect(parseGarageBackup('{"schemaVersion":0,"appSlug":"odomark","payload":{}}')).toEqual({ ok: false, error: "corrupt" });
+    expect(deserializeGarage('{"hello":"world"}')).toEqual({ ok: false, error: "corrupt" });
+  });
+
   it("exports three CSV files with quoted text", () => {
     const withNote = garageWith({ fuel: [fill(1000, 40, { note: 'said "hi", left', totalCost: 60 })] });
     const files = exportCsvFiles(withNote);

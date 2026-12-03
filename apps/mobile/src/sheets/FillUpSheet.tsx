@@ -5,6 +5,7 @@ import {
   deleteEntry,
   nextOdometer,
   parseUserNumber,
+  priceUsesGrouping,
   previousOdometer,
   resolveFuelAmounts,
   segmentEconomy,
@@ -56,7 +57,7 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
     odometer: parseUserNumber(odometer, mark),
     volume: parseUserNumber(volume, mark, false),
     totalCost: parseUserNumber(total, mark),
-    unitPrice: parseUserNumber(price, mark, false),
+    unitPrice: parseUserNumber(price, mark, priceUsesGrouping(vehicle.currency)),
   };
   const errors = validateFillUp(draft, prev, next);
   const amounts = resolveFuelAmounts(draft);

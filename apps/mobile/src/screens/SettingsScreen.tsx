@@ -130,11 +130,12 @@ export function SettingsScreen() {
         destructive: true,
       });
       if (!ok) return;
+      // Write the empty garage first: if that fails and the person cancels, nothing has been erased.
+      if (!(await save(() => createEmptyGarage()))) return;
       await cancelAllReminderNotifications();
       await platform.clearAllLocalData();
-      const saved = await save(() => createEmptyGarage());
       app.setTab("garage");
-      if (saved) toast(t("settings.deleted"));
+      toast(t("settings.deleted"));
     });
 
   const csvFiles = exportCsvFiles(state);

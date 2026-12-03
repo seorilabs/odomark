@@ -37,7 +37,7 @@ export function ChoiceGroup<T extends string>({ label, options, value, onChange,
   return (
     <View style={{ gap: 6, opacity: disabled ? 0.55 : 1 }} pointerEvents={disabled ? "none" : "auto"}>
       <Text style={[TYPE.label, { color: p.text }]}>{label}</Text>
-      <ChipRow wrap>
+      <ChipRow wrap role="radiogroup" label={label}>
         {options.map((o) => (
           <Chip key={o} label={labelOf(o)} selected={value === o} onPress={() => onChange(o)} testID={`${testID}-${o.replace("/", "_")}`} />
         ))}

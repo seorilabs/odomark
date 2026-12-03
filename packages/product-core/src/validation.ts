@@ -81,10 +81,22 @@ export function validateOptionalNumber(value: number | undefined): FieldError | 
 }
 
 /**
+ * Whether a fuel price in this currency is written with thousands, as in ₩1,799 or Rp10.000. These
+ * currencies have no minor unit in everyday use, so a mark before three digits is never a decimal.
+ */
+export function priceUsesGrouping(currency: string): boolean {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Parse a user-typed number in the user's locale. The locale's grouping mark before exactly three
  * digits groups thousands (45.000 in German, 45,000 in English); otherwise either mark is read as
  * the decimal, so 45.5 still works in German. Turn `grouping` off for small values such as a price
- * per litre, where 1.799 always means a decimal. Returns NaN for malformed input.
+ * per litre, where 1.799 always means a decimal, unless `priceUsesGrouping` says otherwise. Returns NaN for malformed input.
  */
 export function parseUserNumber(text: string, decimalMark: "." | "," = ".", grouping = true): number | undefined {
   const trimmed = text.trim().replace(/[\s  ']/g, "");

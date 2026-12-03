@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { AccessibilityInfo, Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { rememberFocus, restoreFocus } from "../platform/focus";
 import { RADIUS, SPACE, TYPE, usePalette } from "../theme/tokens";
+import { webOnly } from "./a11y";
 import { Button } from "./ui";
 
 interface ConfirmRequest {
@@ -119,18 +121,33 @@ export function DialogLayer() {
   const p = usePalette();
   const { request, close } = useContext(DialogContext);
   const cancelRef = useRef<ComponentRef<typeof View>>(null);
-  // Move focus into the dialog so keyboard and screen reader users land on it, not behind it.
+  const okRef = useRef<ComponentRef<typeof View>>(null);
+  // Move focus into the dialog so keyboard and screen reader users land on it, not behind it, and
+  // give it back to what had it once the dialog closes (web; native screen readers do this).
   useEffect(() => {
     if (!request) return undefined;
+    const previous = rememberFocus();
     const handle = setTimeout(() => {
       const target = cancelRef.current;
       if (!target) return;
       if (Platform.OS === "web") target.focus();
       else AccessibilityInfo.sendAccessibilityEvent(target, "focus");
     }, 50);
-    return () => clearTimeout(handle);
+    return () => {
+      clearTimeout(handle);
+      restoreFocus(previous);
+    };
   }, [request]);
   if (!request) return null;
+  // Keep Tab inside the two buttons on the web; the content behind is hidden from assistive tech.
+  const trapTab = webOnly({
+    onKeyDown: (event: { key?: string; preventDefault: () => void }) => {
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      const next = document.activeElement === (cancelRef.current as unknown) ? okRef.current : cancelRef.current;
+      (next as unknown as HTMLElement | null)?.focus();
+    },
+  });
   return (
     <View style={[StyleSheet.absoluteFill, styles.dialogBackdrop, { backgroundColor: p.scrim }]}>
       <View
@@ -140,6 +157,7 @@ export function DialogLayer() {
         aria-modal
         aria-label={request.title}
         style={[styles.dialog, { backgroundColor: p.surface }]}
+        {...trapTab}
       >
         <Text accessibilityRole="header" style={[TYPE.heading, { color: p.text, fontSize: 18 }]}>
           {request.title}
@@ -147,7 +165,7 @@ export function DialogLayer() {
         <Text style={[TYPE.body, { color: p.textMuted }]}>{request.body}</Text>
         <View style={styles.dialogActions}>
           <Button ref={cancelRef} compact variant="secondary" label={request.cancelLabel} onPress={() => close(false)} testID="confirm-cancel" style={styles.dialogButton} />
-          <Button compact variant={request.destructive ? "danger" : "primary"} label={request.confirmLabel} onPress={() => close(true)} testID="confirm-ok" style={styles.dialogButton} />
+          <Button compact variant={request.destructive ? "danger" : "primary"} ref={okRef} label={request.confirmLabel} onPress={() => close(true)} testID="confirm-ok" style={styles.dialogButton} />
         </View>
       </View>
     </View>

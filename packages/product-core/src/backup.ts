@@ -71,7 +71,7 @@ const isReminder = (v: unknown): v is ReminderRule =>
 function toGarageState(value: unknown): GarageLoadResult {
   if (typeof value !== "object" || value === null) return { ok: false, error: "corrupt" };
   const candidate = value as Partial<GarageState> & { schemaVersion?: unknown };
-  if (candidate.schemaVersion !== 1) return { ok: false, error: "unsupported_version" };
+  if (candidate.schemaVersion !== 1) return { ok: false, error: isNewerVersion(candidate.schemaVersion) ? "unsupported_version" : "corrupt" };
   const { vehicles, fuel, services, expenses, reminders } = candidate;
   if (!isArray(vehicles) || !isArray(fuel) || !isArray(services) || !isArray(expenses) || !isArray(reminders)) return { ok: false, error: "corrupt" };
   // A record of the wrong shape would break every screen that lists it, so the whole document is refused.
@@ -112,6 +112,10 @@ export function deserializeGarage(raw: string | null): GarageLoadResult {
   return toGarageState(parsed);
 }
 
+function isNewerVersion(version: unknown): boolean {
+  return typeof version === "number" && Number.isInteger(version) && version > 1;
+}
+
 export function serializeGarageBackup(state: GarageState, nowMs: number): string {
   return JSON.stringify(createBackupEnvelope(APP_SLUG, state, nowMs), null, 2);
 }
@@ -122,7 +126,9 @@ export function parseGarageBackup(json: string): GarageLoadResult {
     payload = parseBackupEnvelope<GarageState>(json, APP_SLUG).payload;
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (/schemaVersion/i.test(message)) return { ok: false, error: "unsupported_version" };
+    // app-core reports "Unsupported backup schemaVersion: <value>". Only a higher number means newer.
+    const version = /schemaVersion: (.*)$/.exec(message)?.[1];
+    if (version !== undefined) return { ok: false, error: isNewerVersion(Number(version)) ? "unsupported_version" : "corrupt" };
     return { ok: false, error: /slug|another app/i.test(message) ? "wrong_app" : "corrupt" };
   }
   return toGarageState(payload);

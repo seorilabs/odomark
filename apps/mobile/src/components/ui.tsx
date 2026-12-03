@@ -158,8 +158,13 @@ export function Segmented<T extends string | number>({
   );
 }
 
-export function ChipRow({ children, wrap }: { children: ReactNode; wrap?: boolean }) {
-  return <View style={[styles.chipRow, wrap ? styles.wrap : null]}>{children}</View>;
+/** A row of chips. Give `role` and `label` when the chips form one choice, so screen readers name the group. */
+export function ChipRow({ children, wrap, role, label }: { children: ReactNode; wrap?: boolean; role?: "radiogroup" | "group"; label?: string }) {
+  return (
+    <View role={role} aria-label={label} style={[styles.chipRow, wrap ? styles.wrap : null]}>
+      {children}
+    </View>
+  );
 }
 
 export function Card({ children, style, testID }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {

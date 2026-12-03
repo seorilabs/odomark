@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseUserNumber } from "../src/validation";
+import { parseUserNumber, priceUsesGrouping } from "../src/validation";
 
 describe("parseUserNumber", () => {
   it("reads the locale's grouping mark followed by three digits as thousands", () => {
@@ -52,5 +52,14 @@ describe("parseUserNumber", () => {
     expect(parseUserNumber(",5", ",")).toBe(0.5);
     expect(parseUserNumber("45.", ".")).toBe(45);
     expect(parseUserNumber("40")).toBe(40);
+  });
+
+  it("groups thousands in a fuel price only for currencies without minor units", () => {
+    for (const currency of ["KRW", "JPY", "IDR", "VND", "HUF", "CLP"]) expect(priceUsesGrouping(currency)).toBe(true);
+    for (const currency of ["EUR", "USD", "GBP", "PLN", "BRL", "TRY"]) expect(priceUsesGrouping(currency)).toBe(false);
+    expect(priceUsesGrouping("not a currency")).toBe(false);
+    expect(parseUserNumber("1,799", ".", priceUsesGrouping("KRW"))).toBe(1799);
+    expect(parseUserNumber("10.000", ",", priceUsesGrouping("IDR"))).toBe(10000);
+    expect(parseUserNumber("1.799", ",", priceUsesGrouping("EUR"))).toBe(1.799);
   });
 });

@@ -140,7 +140,7 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
       />
       <View style={{ gap: 6 }}>
         <Text style={[TYPE.label, { color: p.text }]}>{t("service.work")}</Text>
-        <ChipRow wrap>
+        <ChipRow wrap role="group" label={t("service.work")}>
           {SERVICE_TYPE_IDS.map((id) => (
             <Chip key={id} multi label={serviceTypeLabel(id, t)} selected={types.includes(id)} onPress={() => toggle(id)} testID={`service-type-${id}`} />
           ))}

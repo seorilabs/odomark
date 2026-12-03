@@ -71,7 +71,7 @@ export function HistoryScreen() {
       <ScreenTitle title={t("history.title")} />
       <VehicleSwitcher showAdd={false} />
       <View style={styles.filters}>
-        <ChipRow wrap>
+        <ChipRow wrap role="radiogroup" label={t("history.title")}>
           {filters.map((f) => (
             <Chip key={f.key} label={f.label} selected={filter === f.key} onPress={() => setFilter(f.key)} testID={`history-filter-${f.key}`} />
           ))}

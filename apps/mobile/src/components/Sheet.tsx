@@ -60,7 +60,7 @@ export function Sheet({
           aria-hidden={dialog.open || undefined}
         >
           {/* Tapping outside closes, for touch only: keyboard and screen reader users have the Close button. */}
-          <Pressable style={styles.flex} focusable={false} importantForAccessibility="no" aria-hidden onPress={() => void requestClose()} />
+          <Pressable style={styles.flex} tabIndex={-1} focusable={false} importantForAccessibility="no" aria-hidden onPress={() => void requestClose()} />
           <View
             testID={testID}
             accessibilityViewIsModal

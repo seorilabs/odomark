@@ -224,3 +224,101 @@
 - 16의 320 폭 달력 칸 가로 약 42: 7열이 화면 폭에 묶여 44를 만들려면 달력을 화면 밖으로 넓혀야 한다. WCAG 2.5.8 AA 기준(24)은 넘고 세로는 44다.
 - 검수자가 기기에서만 확인할 수 있다고 적은 항목(TalkBack 상태 낭독, Android 뒤로 가기, `decimal-pad` 기호, 시스템 글꼴 크기, 네이티브 저장 실패 경로, 키보드가 열린 상태, AC-8)은 그대로 실기기 항목으로 남긴다.
 - 공용 모듈 관찰: `@seorilabs/app-mobile-kit` 0.1.0 `useAppBootstrap`은 광고 상태 첫 쓰기가 실패하면 `onHydrate`를 부르지 않고 ready가 된다. 앱 쪽 대비만 넣었고 공용 모듈은 사용자에게 보고한다.
+
+### 검수자 재확인
+
+- 시작·종료 시각·후보 SHA: 2026-12-03T00:59:47Z ~ 2026-12-03T01:31:41Z(KST 09:59:47 ~ 10:31:41), `3b497c4`(브랜치 `feat/odomark-v1`). 시작할 때 작업 트리가 `3b497c4`와 같았다. 검수 도중 01:03:37Z에 `a43ac82`(스토어 이미지, `play-store/`만 변경)가 커밋됐지만 `git diff 3b497c4 HEAD -- apps packages`가 비어 있어 실행 중인 앱 코드는 후보와 같다. 개발 서버는 내내 200을 돌려줬고 검수자는 서버를 건드리지 않았다.
+- 환경과 증거: 2회차와 같은 공용 Playwright Chromium, 항목마다 새 브라우저 컨텍스트, 같은 시드를 썼다. 앱의 오늘은 en 2026-12-02, de·pl·ko 2026-12-03이다. 15개 언어 확인에는 360x640 zoom 1.3을 더 썼다. 스크립트와 증거는 `scratchpad/qa/round-2/recheck/`의 `scripts/`, `shots/`(244장), `contact/`, `dumps/`, `logs/`, `files/`에 있다. 브라우저 콘솔 오류는 0건이고, 저장소 예외를 넣은 세션에만 앱의 "saving failed" 경고가 있다.
+
+- 기능 판정: failed
+- UX 판정: passed
+
+기능은 문제 2가 단가 칸에 남아 실패다. ko의 기본 통화 KRW에서 단가를 "1,799"로 넣으면 1.799원으로 저장되고 총액이 71.96원이 된다. 계획의 주요 결함인 "기록이 틀리게 저장됨, 숫자가 틀림"에 해당한다. 문제 1은 해결됐다. UX는 남은 문제와 새 문제가 모두 사소라 통과다.
+
+| 문제 | 판정 | 재확인한 내용 | 남은 것과 증거 |
+|---|---|---|---|
+| 1. 쓰기 실패 뒤 "저장됨" | 해결 | 쓰기 예외를 넣고 주유(55300, 40, 66)를 저장하면 "Couldn't save"(alertdialog, 이름 있음, 포커스는 Cancel)가 뜨고 시트와 입력이 남는다. 실패 중 Try again은 같은 창을 다시 보인다. 쓰기를 되살린 뒤 Try again을 누르면 저장되고 시트가 닫히며 토스트가 뜨고, 새로고침 뒤에도 30건이다. Cancel이나 Escape면 시트와 입력이 남고 뒤의 Garage는 저장 전 값("2,363 km over")이다. 그대로 Discard하고 새로고침하면 29건이다. 비용, 정비, 가져오기, 복원, 기록 삭제, 전체 삭제도 같은 창을 보이고 저장소를 바꾸지 않는다. 시작부터 쓰기가 실패해도 Garage가 열린다. de 320x568 zoom 1.3에서 창 버튼이 위아래로 놓이고 잘리지 않는다. | 새 문제 N2(전체 삭제). `dumps/r01-storage.json`, `dumps/r01d-storage.json`, `dumps/r21-extra.json`, `contact/r01.png` |
+| 2. 천 단위 기호 | 일부 해결 | de 주행거리 "45.000"은 45000, 양 "45,5"와 총액 "80,08"은 소수, "45.650"은 오류 없이 45650, 단가 "1.799"는 1.799, 비용 "1.240"은 1240, "1.240,50"은 1240.5, 정비 주행거리 "46.500"과 비용 "1.240", 규칙 거리 "15.000"이 맞게 저장된다. en "45,000"과 "1,234.56", pl "45 000"과 "1 240,50"(줄바꿈 없는 공백 포함)도 맞다. 저장한 기록을 다시 열어 Save해도 값이 바뀌지 않는다. | 주요: 단가 칸은 천 단위를 읽지 않아 ko(KRW) "1,799"가 1.799, 총액 71.96("자동 계산: ₩72")으로 저장된다. "1799"는 맞다. id "10.000"은 10, vi "23.500"은 23.5가 되어 IDR, VND를 쓰면 같은 오류다. 제안: 통화가 KRW, JPY, IDR, VND처럼 소수 단위를 쓰지 않으면 단가도 천 단위 규칙으로 읽는다. `dumps/r24-price.json`, `shots/r24-ko-1c799.png`, `dumps/r02-numbers.json`, `dumps/r02c-numbers.json` |
+| 3. 시트 위 확인창의 Escape | 해결 | 편집 시트 위 삭제 확인창에서 Escape를 누르면 확인창만 닫히고 시트, 입력("edited before delete"), 기록이 남는다. 확인창이 열리면 포커스가 Cancel로 간다. 큰 증가 확인창도 Escape로 확인창만 닫힌다. | Tab이 확인창 밖으로 나가는 점은 N1. `dumps/r03-dialogs.json`, `shots/r03-p3-after-escape.png` |
+| 4. 닫은 뒤 포커스 | 해결 | Escape와 Save 뒤 Log fill-up으로, History 항목을 닫으면 그 항목으로, 기록 추가에서 정비 시트로 이어진 뒤에는 + 버튼으로, 달력을 닫으면 날짜 칸으로 포커스가 돌아온다. | 사소(웹): 기록을 삭제하면 연 항목이 사라져 포커스가 문서 처음으로 간다. 확인창을 닫은 뒤의 포커스는 N1. `dumps/r03-dialogs.json` |
+| 5. 접근성 상태 | 해결(웹) | 탭 selected, 기간과 차량 칩 radio checked, "Filled the tank" switch checked=true, 정비 항목 checkbox, 규칙 항목 radio, 달력 날짜 pressed, Odometer 칸 invalid=true와 설명 "Lower than the previous reading (54,560 km)", 시트 dialog 이름 "Log fill-up", 확인창 alertdialog 이름이 트리에 있다. 안쪽 checkbox는 없다. | 칩 묶음 이름은 N5. TalkBack 낭독은 기기 항목. `dumps/r05-a11y.json` |
+| 6. Space | 해결 | Space로 Stats, Settings, History 탭 이동, 기간 "6 months" 선택(Total €3,154.47에서 €2,170.12), 스위치 켬과 끔, 차량 radio, 정비 checkbox, 달력 날짜가 눌린다. 스위치는 Tab이 한 번만 멈춘다. | `dumps/r05-a11y.json`(`keys`) |
+| 7. 주의 색 대비 | 해결 | 라이트 "1 row will be skipped" #8A5A00이 흰 카드에서 5.93:1이다. 같은 토큰이라 배경 위 글자는 5.39:1(토큰 계산)이다. | `dumps/r05-a11y.json`(`contrast`), `shots/r05-light-import-preview.png` |
+| 8. 비텍스트 대비 | 해결 | 꺼진 스위치 테두리 대 배경 라이트 3.62, 다크 4.14:1, 썸 대 트랙 3.37, 3.28:1. 입력칸 테두리는 라이트 흰 칸 3.98, 배경 3.62:1, 다크 3.73, 4.14:1. 캡처에서 꺼진 스위치가 라이트와 다크 모두 보인다. | 선택 안 된 칩 테두리는 1.29(라이트), 1.43:1(다크)이지만 칩 글자로 칩을 알 수 있고 선택 칩 테두리는 7.24:1이라 문제로 보지 않는다. `dumps/r05-a11y.json`(`nontext`), `contact/r05.png` |
+| 9. 오류 중 Save | 해결 | 비용 "-3", 규칙 거리 "0", 개월 "0,4", 연식 "1800"에서 오류와 함께 Save가 꺼진다. 연식 "180"은 오류 전이라 Save가 켜져 있지만 누르면 "Enter a year such as 2018"을 보이고 저장하지 않는다. | `dumps/r02-numbers.json`, `dumps/r23-year.json`, `contact/r02-r21.png` |
+| 10. 소수 개월 | 해결 | de 개월 "0,4", "1,5"는 "Gib eine ganze Zahl ein"과 함께 Save가 꺼지고 "12"는 저장된다. | `dumps/r02-numbers.json`(`de_reminder`) |
+| 11. 큰 주행거리 증가 | 해결 | 이전 46,300 km에서 9,999,999를 넣으면 칸 아래 "Das sind 9.953.699 km mehr…"가 보이고 Save 때 "Diesen Kilometerstand speichern?"을 묻는다. Abbrechen이면 시트가 남고 저장 0건, Speichern이면 저장된다. +5,000은 안내가 없고 +5,001부터 보인다. 첫 기록에는 안내가 없다. 15개 언어 문구가 있다. | `dumps/r02-numbers.json`(`p11_*`), `shots/r02-p11-warning.png`, `shots/r02-p11-confirm.png` |
+| 12. 마지막 차량 삭제 | 해결 | 삭제 확인창이 지워질 건수(Daily Golf 31, Camper Van 9, Weekend Roadster 2, 기록 없는 차량 0)와 백업 권유를 말하고, 건수는 시드의 실제 건수와 같다. Settings에서 마지막 차량을 지우면 Garage 탭 첫 화면으로 간다. de 문구도 맞다. | 기록 0건인 차량에도 "Records that will be erased: 0 … Back up…"이 나와 조금 어색하다(사소). `dumps/r12-vehicle-backup.json`, `shots/r12-after-last-vehicle-deleted.png` |
+| 13. 잘못된 백업 | 해결 | 차량이 null인 백업은 Settings와 손상 화면 모두에서 "That file isn't an Odomark backup."으로 거절되고 데이터가 그대로이며 새로고침 뒤에도 정상이다. 봉투 버전 99와 payload 버전 99는 "newer version" 안내다. 다른 앱 백업, 잘못된 필드, 잘린 JSON, PNG는 거절되고 정상 백업과 쓰기 실패 중 만든 백업은 복원된다. 검사가 엄격해진 뒤에도 앱이 만든 데이터(정상 사용, 가져오기 7종)는 새로고침 뒤 손상 화면으로 가지 않는다. | 새 문제 N3. `dumps/r12-vehicle-backup.json`, `dumps/r20-regression.json`(`imports_after_reload`) |
+| 14. 빠른 두 번 누름, 입력 버림 | 해결 | 차량 Save 두 번, 주유 Save 세 번, 비용 Save 두 번을 빠르게 눌러도 1건이고 화면이 바뀌지 않는다. 입력이 바뀐 시트를 닫으면 "Discard your changes?"를 묻는다(아래 새 확인창 점검). | `dumps/r03-dialogs.json`, `shots/r03-p14-after-double-tap.png` |
+| 15. 줄바꿈과 가림 | 일부 해결 | 숫자와 단위가 붙어 있다("54,560 km · 40 L"). 320 zoom 1.3 확인창 버튼이 위아래로 놓여 "Cancel"이 끊기지 않는다. 차량 시트 Make와 Model이 한 줄씩이고 "Volkswagen"이 다 보인다. de 탭 "Einstel-lungen"이 하이픈으로 두 줄이 된다. 규칙 거리 오류가 320과 360에서 footer 위에 보인다. 320x568 zoom 1, 320x568과 360x640 zoom 1.3(en), 360x640 zoom 1.3(de)에서 잘림과 가로 넘침이 0건이다. | 사소: 320x568 zoom 1.3 History는 위 칩 3줄이 고정되어 목록이 약 1행만 보인다(2회차와 같음). `contact/rc320z-p15.png`, `contact/rcdez-p15.png`, `dumps/s04-rc*.json` |
+| 16. 칩과 달력 칸 크기 | 일부 해결 | 칩 높이가 44(zoom 1.3에서 57)다. | 사소: 320 폭 달력 날짜 칸 42x44(구현자가 남긴 것), 단위 칩 "L"의 폭 37~38. 둘 다 WCAG 2.5.8 AA(24)는 넘는다. `dumps/r05-a11y.json`(`sizes`), `dumps/s04-rc320.json` |
+| 17. 가져오기 안내 | 일부 해결 | 열 지정에서 Odometer를 None으로 하면 꺼진 Preview 바로 위에 "Pick the date, odometer and fuel amount columns to continue."가 보인다. 열 지정 footer의 "Choose another file"은 파일 선택으로 돌아간다. 머리글만 있는 CSV는 "This file has column headings but no rows to import."다. | 사소: 390에서 "Choose another file"이 여전히 두 줄이다(열 지정, 미리보기). 한 줄 텍스트 파일 문구는 N4. `dumps/r17-import-stats.json`, `contact/r17-r18.png` |
+| 18. 전체 기간 연비 축 | 해결 | en All time 축이 "Nov 27, 2025", "May 17", "Nov 23, 2026", 12 months가 "Dec 16, 2025"부터 "Nov 23, 2026"이다. 같은 해 안인 6 months는 연도가 없다. | de 360 zoom 1.3에서는 라벨이 "27. Nov. 2025"와 "20. Aug." 두 개만 남아 끝 연도가 안 보인다(사소). `shots/r18-all-time.png`, `shots/r18-de-360z-all-time.png` |
+
+수정 때문에 새로 생긴 문제(모두 사소, 판정에 반영하지 않음):
+
+N1. 사소(UX, 웹 키보드) 시트 안 확인창이 포커스를 가두지 않고, 닫힌 뒤 포커스를 연 버튼으로 돌리지 않는다.
+   - 재현: 시드에서 Log fill-up, Odometer 70000, Fuel 40을 넣고 Save에서 Enter로 "Save this odometer reading?"을 연 뒤 Tab을 누른다.
+   - 실제: Cancel, Save 다음 Tab이 확인창 밖으로 나가 시트의 배경막 띠(DIV), Close, Date, Odometer로 간다. 확인창이 열린 동안 시트는 `aria-hidden`이라 낭독기는 포커스 위치를 읽지 못한다. Cancel에서 Enter를 누르면 포커스가 Save가 아니라 문서 처음으로 간다. 확인창이 없어도 시트마다 Save 다음 Tab이 화면 위쪽 배경막 띠(`aria-hidden`, tabindex 0)에서 한 번 멈추고 포커스 링이 어두운 배경 위에 그려진다.
+   - 원인: `apps/mobile/src/components/Sheet.tsx` 63행 배경 `Pressable`의 `focusable={false}`가 RN Web 0.21에서 tabindex를 없애지 않는다(관찰). 확인창(`components/Feedback.tsx`)이 시트와 같은 Modal 안에 그려져 Modal의 포커스 가둠 범위가 시트 전체다.
+   - 제안: 웹에서 배경 `Pressable`을 Tab 순서에서 빼고(`tabIndex={-1}`), 확인창이 열린 동안 시트 내용을 `inert`로 하거나 확인창 안에서 Tab을 순환시키며, 닫힐 때 확인창을 연 버튼으로 포커스를 돌린다.
+   - 증거: `dumps/r22-focus.json`, `dumps/r03-dialogs.json`(`p3_confirm_tab_walk`), `shots/r05-switch-focus.png`
+N2. 사소(기능) 전체 삭제의 쓰기가 실패한 뒤 Cancel하면 화면과 저장소가 어긋나고, 다음 저장 때 지운 데이터가 되살아난다.
+   - 재현: 시드, 쓰기 예외, Settings > Delete all data > Delete, "Couldn't save"에서 Cancel. (가) 새로고침, 또는 (나) 쓰기를 되살린 뒤 비용 하나를 저장하고 새로고침.
+   - 실제: Cancel 뒤 Garage에 3대와 기록이 그대로 보이지만 저장소의 garage 키는 이미 지워져 있다. (가)는 첫 화면이 된다. (나)는 화면에 남아 있던 3대와 기록 전체가 다시 저장되어 새로고침 뒤에도 3대가 있다. Try again으로 회복 뒤 다시 시도하면 정상으로 지워진다.
+   - 원인: `apps/mobile/src/screens/SettingsScreen.tsx` 134~135행이 `clearAllLocalData` 다음에 `save`를 부르고, `save`가 실패하면 화면을 마지막 저장 상태로 되돌린다.
+   - 제안: 빈 garage 쓰기가 성공한 뒤 나머지 키를 지우거나, 쓰기가 실패해도 화면은 빈 상태로 둔다.
+   - 증거: `dumps/r21-extra.json`(`delete_all_fail_cancel_reload`), `dumps/r25-resurrect.json`, `shots/r21-delete-all-cancel.png`, `shots/r21-delete-all-after-reload.png`
+N3. 사소(UX 문구) 백업이 아닌 JSON 파일에 "newer version" 안내가 나온다.
+   - 재현: Settings > Restore from a file에서 `{"hello": "world"}` 파일(`recheck/files/not-a-backup.json`)을 고른다.
+   - 실제: "This backup was made by a newer version of Odomark. Update the app and try again." 2회차에는 "That file isn't an Odomark backup."이었다. 앱을 업데이트해도 풀리지 않는 안내다.
+   - 원인: `packages/product-core/src/backup.ts` 125행이 오류 메시지에 "schemaVersion"이 있으면 모두 `unsupported_version`으로 보는데, 공용 `parseBackupEnvelope`은 schemaVersion이 없어도 "Unsupported backup schemaVersion: undefined"를 던진다. 74행도 payload에 schemaVersion이 없으면 같은 결과다.
+   - 제안: `schemaVersion`이 1보다 큰 숫자일 때만 "newer"로 본다.
+   - 증거: `dumps/r12-vehicle-backup.json`(`restore_not-a-backup.json`)
+N4. 사소(UX 문구) 쉼표가 든 한 줄 텍스트 파일에 "column headings but no rows"가 나온다.
+   - 재현: 가져오기에서 `recheck/files/notes.txt`("Bought winter tyres last week, need to log it later.")를 고른다.
+   - 실제: "This file has column headings but no rows to import." 2회차에는 "Couldn't read that file. Save it as CSV (UTF-8) and try again."이었다. CSV가 아닌 파일을 고른 사용자에게 원인을 잘못 알린다.
+   - 제안: 머리글이 알려진 열 이름과 하나도 맞지 않으면 기존 "Couldn't read…" 문구를 쓴다.
+   - 증거: `dumps/r17-import-stats.json`(`notes_txt`)
+N5. 사소(웹 접근성) 칩 역할을 바꾼 뒤 칩 묶음에 이름이 없다.
+   - 실제: 차량 칩 radiogroup에 이름이 없고 그 안에 "+ Add vehicle" button이 함께 있다. History 필터 radio 4개와 정비 항목 checkbox는 묶음이 없어 "Service item" 같은 제목과 연결되지 않는다. radio지만 화살표 키 이동은 없고 칩마다 Tab이 멈춘다(누르기는 Enter, Space 모두 된다).
+   - 제안: 묶음에 `role="radiogroup"` 또는 `"group"`과 화면 제목을 이름으로 주고, "+ Add vehicle"은 묶음 밖에 둔다.
+   - 증거: `dumps/r05-a11y.json`(`radiogroup_dom`, `history_filters`, `service_group`, `ax`)
+
+조정자가 짚은 세 곳의 점검 결과:
+
+- "Discard your changes?": 입력이 바뀐 시트를 X, 바깥 누름, Escape로 닫으면 뜬다. 이름 있는 alertdialog이고 포커스는 Keep editing이다. Keep editing과 Escape는 입력을 그대로 두고, Discard는 저장 0건으로 닫은 뒤 연 버튼으로 포커스를 돌린다. 새 시트를 바로 닫기, 입력했다 지우고 닫기, 편집 시트를 그대로 닫기, 바꿨다 되돌리고 닫기, 규칙 카드의 Edit와 Log service, 정비 저장 뒤 Set reminder로 연 규칙 시트는 묻지 않는다. 스위치만 바꾸거나 규칙 항목만 골라도 묻는다. 저장 실패 뒤 닫을 때도 묻는다. 15개 언어 문구가 있고 de 320x568, tr 360x640(zoom 1.3)에서 버튼이 잘리지 않는다. 증거: `dumps/r03-dialogs.json`(`discard_rules`, `discard_rules_2`), `dumps/r21-extra.json`(`prefill_and_bigjump`), `shots/r03-discard-de-320z.png`
+- "Couldn't save"와 Try again: 위 문제 1 행과 같다. 실패 중 다시 시도, 회복 뒤 다시 시도, 취소, Escape, 시트가 이미 닫힌 기록 삭제(창이 화면 위에 뜨고 회복 뒤 Try again이면 "Record deleted"), 15개 언어 문구를 확인했다. 문제는 N2뿐이다.
+- 칩 역할: 단일 선택 칩은 radio(checked), 정비 항목은 checkbox(checked), "+ Add vehicle"은 button으로 트리에 나오고 Enter와 Space 모두 동작한다. 선택 상태 표시와 저장값이 맞다. 문제는 N5뿐이다.
+
+1회차 흐름 회귀(새 컨텍스트, 390x844 en 기준): 새 차량(2018 Honda Civic) 추가, 주유 4건(연비 토스트 2건, 부분 주유 포함), 정비 저장 뒤 "Remind you next time?"에서 Set reminder로 규칙 시트가 Engine oil 선택 상태로 열리고 저장되며 알림 예약 1건(2027-12-02 9시)이 생긴다. 비용 저장, History 필터(주유 4, 정비 1, 비용 1, 전체 6), 비용 편집(520), 부분 주유 삭제(확인창, "Record deleted"), Stats 표시, CSV 3종 내보내기(머리글과 행 수), 백업 파일 만들기와 그 파일 복원(건수 같음), 정비 이력 PDF(광고 시청 뒤 "Service history created"), 전체 삭제 뒤 첫 화면과 새로고침 뒤 첫 화면이 모두 정상이다. `?rewarded=fail`은 "The ad didn't load, so the PDF wasn't created…", `?consent=0`은 광고 요청 없이 PDF를 만들고 배너가 없으며, `?notify=denied`는 알림 꺼짐 안내 토스트를 보인다. 가져오기 픽스처 6종과 아주 큰 수(1e400)가 든 CSV를 새 차량으로 넣으면 큰 수 행은 건너뛰고 나머지가 들어가며, 새로고침해도 손상 화면이 아니다(10대, 주유 50건). 15개 언어 360x640 zoom 1.3에서 큰 증가 안내, Discard 창, Couldn't save 창이 각 언어로 나오고 원시 키는 0건이다. 1회차와 2회차의 다른 흐름이 깨진 곳은 없다. 증거: `dumps/r20-regression.json`, `contact/r20.png`, `dumps/s04-rc*.json`
+
+실기기에서만 확인할 수 있는 항목(요청하지 않고 기록만 한다):
+
+- TalkBack: radio, checkbox, switch 상태 낭독, 확인창이 열릴 때 접근성 포커스 이동(`Feedback.tsx`의 Android 경로)과 뒤 시트 숨김(`importantForAccessibility`).
+- Android 뒤로 가기: 확인창만 닫히는지, 입력이 있는 시트에서 Discard 창이 뜨는지.
+- `decimal-pad`에서 쉼표, 마침표, 공백을 칠 수 있는지. 문제 2의 KRW 단가 경로가 기기 자판에서 실제로 생기는지도 여기서 정해진다.
+- 네이티브 SQLite 쓰기 실패 경로와 "Couldn't save".
+- 시스템 글꼴 크기 최대, 키보드가 열린 상태의 칸과 footer.
+- AC-8(실제 AdMob, UMP, 알림 발송, PDF 공유).
+
+### 구현자 후속 수정(재확인 뒤)
+
+재확인에서 남은 주요 1건과 새로 생긴 문제 중 데이터와 키보드에 걸리는 것을 고쳤다. 구현자 자체 확인은 RN Web 개발 서버에서 돌린 후속 점검 16건, 2회차 수정 점검 38건, 기존 QA 흐름 73건, `pnpm run check`(단위 테스트 56건)이며 모두 통과했다.
+
+| 문제 | 수정 | 확인 |
+|---|---|---|
+| 2. 단가 칸의 천 단위(주요) | 차량 통화에 일상적으로 쓰는 소수 단위가 없으면(Intl 기준 소수 자리 0: KRW, JPY, IDR, VND, HUF, CLP 등) 단가도 천 단위 기호를 읽는다(`priceUsesGrouping`, 단위 테스트 1건). EUR, USD 같은 통화의 단가는 그대로 소수로만 읽는다. | 구현자 확인: ko(KRW) "1,799" → 단가 1799, 총액 71960. de(EUR) "1.799" → 1.799 |
+| N1. 확인창 키보드 | 시트와 달력의 배경 닫기 영역을 웹 Tab 순서에서 뺐다(`tabIndex={-1}`). 확인창 안에서 Tab과 Shift+Tab은 두 버튼 사이만 오간다. 확인창이 닫히면 열 때 포커스가 있던 요소로 돌아가고, 그 요소가 사라졌으면 시트를 연 버튼으로 돌아간다. | 구현자 확인: 숨은 요소의 Tab 정지 0, Tab 4회와 Shift+Tab이 확인창 안, Escape 뒤 Close 버튼, Discard 뒤 Log fill-up |
+| N2. 실패한 전체 삭제 | 빈 차고를 먼저 저장하고, 저장에 성공했을 때만 알림을 취소하고 저장소를 비운다. 실패 뒤 취소하면 아무것도 지워지지 않는다. | 구현자 확인: 실패 뒤 취소 시 저장 데이터 동일, 새로고침 뒤 데이터 유지 |
+| N3. 백업이 아닌 JSON | 버전 숫자가 지원 버전보다 클 때만 "newer version" 안내를 보인다. 버전이 없거나 숫자가 아니면 손상 파일로 안내한다. 저장 데이터를 읽을 때도 같다(단위 테스트 1건). | 구현자 확인: `{"hello":"world"}`에서 "newer" 문구 없음 |
+| N5. 칩 묶음 이름 | 차량, History 필터, 차량 시트의 단위 선택은 이름 있는 radiogroup, 정비 항목은 이름 있는 group이다. "+ Add vehicle"은 차량 radiogroup 밖의 같은 줄에 둔다. | 구현자 확인: 차량 묶음 이름 "Vehicles", 추가 칩이 묶음 밖, History 필터 묶음 이름 "History" |
+
+고치지 않고 남기는 것과 이유:
+
+- N4. 쉼표가 든 한 줄 텍스트 파일: 한 줄짜리 CSV는 머리글만 있는 파일과 구별할 수 없다. "column headings but no rows" 안내는 파일 내용과 맞고 다음 행동(다른 파일 고르기)도 같다.
+- 15. 320x568 zoom 1.3의 History: 화면 제목, 차량 칩, 필터가 위에 고정되어 목록이 1행 정도 보인다. 목록은 끝까지 스크롤되고 기록을 열 수 있다. 머리 영역을 목록과 함께 스크롤하는 배치 변경은 다음 개선 후보로 남긴다.
+- 16. 320 폭 달력 칸 가로 42와 단위 칩 "L" 폭 37~38: WCAG 2.5.8 AA(24)를 넘고 높이는 44다.
+- 17. 390 폭에서 "Choose another file" 두 줄: 버튼이 잘리지 않고 누를 수 있다.
+- 실기기 항목은 검수자 목록 그대로 AC-8과 함께 남긴다. `decimal-pad` 자판의 쉼표 입력은 단가 경로와 함께 기기에서 본다.

@@ -24,7 +24,7 @@
   },
   "policy": {
     "dataSafety": "No account or developer-server collection. Vehicle records stay on the device; the user exports them. Google Mobile Ads SDK collects and shares advertising ID, approximate location, app interactions and diagnostics for ads and fraud prevention.",
-    "contentRating": "IARC questionnaire: utility, no user interaction, no location sharing, no purchases; expected Everyone / PEGI 3",
+    "contentRating": "IARC 완료 2026-12-03: 전 지역 전체이용가",
     "targetAudience": "18+"
   },
   "appType": "app",
@@ -89,17 +89,19 @@
     }
   },
   "contentDeclarations": {
-    "dataSafety": "csv-ready: only the Google Mobile Ads SDK collects data — approximate location (from IP), crash logs, diagnostics, app interactions and device or other IDs, collected and shared for advertising, analytics and fraud prevention, encrypted in transit; no account; no deletion request because the app keeps records on the device only and offers Delete all data in Settings",
+    "dataSafety": "2026-12-03 API 반영(applications.dataSafety 200), 콘솔 '데이터 보안' 조치됨 확인: Google Mobile Ads SDK만 대략적인 위치(IP), 비정상 종료 로그, 진단, 앱 상호작용, 기기 또는 기타 ID를 광고·분석·사기 방지 목적으로 수집·공유, 전송 중 암호화, 계정 없음, 삭제 요청 방편 없음(기록은 기기에만 있고 설정의 모든 데이터 삭제 제공)",
     "dataSafetyCsv": "play-store/policy/data-safety.csv",
-    "contentRating": "확정 필요",
-    "targetAudience": "adult-18-plus",
-    "ads": "yes",
-    "advertisingId": "yes: advertising, analytics, fraud prevention",
-    "appAccess": "no-restricted-access",
-    "governmentApp": "no",
-    "financialFeatures": "none",
-    "healthFeatures": "none",
+    "contentRating": "IARC 2026-12-03 제출, 상태 완료됨: 다른 모든 앱 유형, 9문항 모두 아니요. ESRB 전체이용가, PEGI 3, USK 전체이용가, ClassInd 전체이용가, IARC 3+, 러시아·대한민국 3+",
+    "targetAudience": "adult-18-plus (2026-12-03 콘솔 저장)",
+    "ads": "yes (2026-12-03 콘솔 저장)",
+    "advertisingId": "yes: analytics, advertising, fraud prevention (2026-12-03 콘솔 저장)",
+    "appAccess": "no-restricted-access (2026-12-03 콘솔 저장)",
+    "governmentApp": "no (2026-12-03 콘솔 저장)",
+    "financialFeatures": "none (2026-12-03 콘솔 저장)",
+    "healthFeatures": "none (2026-12-03 콘솔 저장)",
     "koreaDistribution": "yes",
-    "koreaGameRating": "not-applicable-app"
-  }
+    "koreaGameRating": "not-applicable-app (IARC 경유 대한민국 3+)",
+    "appLevelTraderStatus": "예, 이 앱에 판매자 상태 적용(계정 상속, 서비스 약관 URL 없음, 2026-12-03 사용자 확인 후 콘솔 저장)"
+  },
+  "appCategory": "자동차 (Auto & Vehicles), 2026-12-03 콘솔 저장"
 }

@@ -42,7 +42,17 @@ export function useGarage(): GarageStore {
   const hydrate = useCallback(async (storage: KeyValueStoragePort) => {
     if (storageRef.current) return;
     storageRef.current = storage;
-    const raw = await storage.getString(GARAGE_STORAGE_KEY);
+    let raw: string | null;
+    try {
+      raw = await storage.getString(GARAGE_STORAGE_KEY);
+    } catch (error: unknown) {
+      // Never show an empty garage here: the next save would overwrite what is stored. The
+      // recovery screen leaves the stored data alone until the person restores or starts over.
+      console.warn("Odomark: reading saved data failed", error);
+      saved.current = { state: stateRef.current, status: "corrupt" };
+      setStatus("corrupt");
+      return;
+    }
     const loaded = deserializeGarage(raw);
     if (loaded.ok) {
       stateRef.current = loaded.state;

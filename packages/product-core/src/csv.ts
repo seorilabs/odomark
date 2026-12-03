@@ -11,10 +11,12 @@ export function detectDelimiter(text: string): CsvDelimiter {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/^﻿/, "").trim();
     if (line === "" || /^"?#/.test(line)) continue;
+    // Marks inside quoted text such as "Name, Full" are part of a field, not separators.
+    const outside = line.replace(/"(?:[^"]|"")*"/g, "");
     const counts: [CsvDelimiter, number][] = [
-      [",", (line.match(/,/g) ?? []).length],
-      [";", (line.match(/;/g) ?? []).length],
-      ["\t", (line.match(/\t/g) ?? []).length],
+      [",", (outside.match(/,/g) ?? []).length],
+      [";", (outside.match(/;/g) ?? []).length],
+      ["\t", (outside.match(/\t/g) ?? []).length],
     ];
     counts.sort((a, b) => b[1] - a[1]);
     const best = counts[0];

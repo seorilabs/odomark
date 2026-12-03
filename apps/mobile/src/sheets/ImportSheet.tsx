@@ -38,6 +38,9 @@ type MapField = "date" | "odometer" | "volume" | "totalCost" | "unitPrice" | "fu
 const MAP_FIELDS: MapField[] = ["date", "odometer", "volume", "totalCost", "unitPrice", "full", "note"];
 const SKIPPED_SHOWN = 5;
 
+/** Regions that write the month before the day. */
+const MONTH_FIRST_REGIONS = new Set(["US", "PH", "PR", "GU", "AS", "VI", "UM", "FM", "MH", "PW"]);
+
 export function ImportSheet() {
   const { state, vehicle, t, save: commit, closeSheet, today } = useApp();
   const p = usePalette();
@@ -54,7 +57,8 @@ export function ImportSheet() {
   const [units, setUnits] = useState<{ distanceUnit: DistanceUnit; volumeUnit: VolumeUnit; economyUnit: EconomyUnit } | null>(null);
   const [target, setTarget] = useState<string>("new");
   const [newName, setNewName] = useState("");
-  const defaults = useMemo(() => regionDefaults(getLocales()[0]?.regionCode ?? null), []);
+  const region = getLocales()[0]?.regionCode ?? null;
+  const defaults = useMemo(() => regionDefaults(region), [region]);
   const [currency, setCurrency] = useState(vehicle?.currency ?? defaults.currency);
   const vehicles = state.vehicles.filter((v) => !v.archived);
   // A dry run against the chosen vehicle, so the button counts only records that are new there.
@@ -110,7 +114,8 @@ export function ImportSheet() {
           return;
         }
         setHeaders(read.headers);
-        setMapping(suggestGenericMapping(read.headers));
+        // Dates like 03/04/2026 fit both orders; then the person's region decides.
+        setMapping(suggestGenericMapping(read.headers, read.rows, MONTH_FIRST_REGIONS.has(region ?? "") ? "mdy" : "dmy"));
         setStep("map");
       }
     } catch (e) {

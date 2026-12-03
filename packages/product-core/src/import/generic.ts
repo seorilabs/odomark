@@ -46,7 +46,40 @@ function compact(mapping: GenericMapping): GenericMapping {
   return Object.fromEntries(Object.entries(mapping).filter(([, v]) => v !== undefined)) as unknown as GenericMapping;
 }
 
-export function suggestGenericMapping(headers: string[]): GenericMapping {
+/**
+ * The order of day, month and year in a date column. ISO dates are year first. Otherwise a part
+ * above 12 must be the day; when every date fits both ways, `ambiguous` (the person's region) wins.
+ */
+export function guessDateOrder(values: (string | undefined)[], ambiguous: DateOrder): DateOrder {
+  let dayFirst = false;
+  let monthFirst = false;
+  let other = false;
+  for (const raw of values) {
+    const text = raw?.trim() ?? "";
+    if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(text)) continue;
+    const m = /^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/.exec(text);
+    if (!m) continue;
+    other = true;
+    if (Number(m[1]) > 12) dayFirst = true;
+    if (Number(m[2]) > 12) monthFirst = true;
+  }
+  if (!other) return "ymd";
+  if (dayFirst !== monthFirst) return dayFirst ? "dmy" : "mdy";
+  return ambiguous;
+}
+
+/**
+ * Guess the column mapping from the headings. Give the data rows and the person's usual date order
+ * so the date order is read from the file rather than assumed.
+ */
+export function suggestGenericMapping(headers: string[], rows?: { fields: string[] }[], ambiguousDateOrder: DateOrder = "dmy"): GenericMapping {
+  const mapping = suggestColumns(headers);
+  if (!rows || mapping.date === null) return mapping;
+  const column = mapping.date;
+  return { ...mapping, dateOrder: guessDateOrder(rows.slice(0, 200).map((r) => r.fields[column]), ambiguousDateOrder) };
+}
+
+function suggestColumns(headers: string[]): GenericMapping {
   const lower = headers.map((h) => h.toLowerCase().trim());
   const exact = (name: string) => {
     const i = lower.indexOf(name);

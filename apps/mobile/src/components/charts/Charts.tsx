@@ -188,7 +188,7 @@ export function StackedBars({
               let yCursor = height - bottom;
               const cx = slot * i + slot / 2;
               return (
-                <React.Fragment key={bar.label + i}>
+                <React.Fragment key={`b${i}`}>
                   {series.map((s) => {
                     const h = scale(bar.values[s.key] ?? 0);
                     if (h <= 0) return null;

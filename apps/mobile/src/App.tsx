@@ -156,7 +156,8 @@ function Root() {
     [t, fmt, locale, today, garage, state, vehicle, platform, save, openSheet, closeSheet, afterSave, ensureNotificationPermission],
   );
 
-  if (!platform.ready) return <View style={{ flex: 1, backgroundColor: p.bg }} />;
+  // Until the saved garage is read, show nothing rather than an empty garage that a save could overwrite.
+  if (!platform.ready || garage.status === "loading") return <View style={{ flex: 1, backgroundColor: p.bg }} />;
 
   return (
     <AppContext.Provider value={api}>

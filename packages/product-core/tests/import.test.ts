@@ -7,6 +7,7 @@ import genericFuelly from "./fixtures/generic-fuelly.csv?raw";
 import { describe, expect, it } from "vitest";
 import {
   createEmptyGarage,
+  detectDelimiter,
   detectImportFormat,
   listDrivvoVehicles,
   mergeImport,
@@ -270,5 +271,37 @@ describe("merge", () => {
     expect(first.odometer).toBeCloseTo(20000 / 1.609344, 3);
     expect(first.volume).toBeCloseTo(40 / 3.785411784, 4);
     expect(first.unitPrice).toBeCloseTo(58.12 / (40 / 3.785411784), 3);
+  });
+});
+
+describe("reading dates and delimiters in an unknown CSV", () => {
+  const csv = (dates: string[]) => ["Date,Km,Litres", ...dates.map((d, i) => `${d},${1000 + i * 400},40`)].join("\n");
+  const suggest = (text: string, ambiguous: "dmy" | "mdy") => {
+    const { headers, rows } = readGenericCsv(text);
+    return suggestGenericMapping(headers, rows, ambiguous);
+  };
+
+  it("takes the date order from the file when a part is above 12", () => {
+    expect(suggest(csv(["13/04/2026", "03/05/2026"]), "mdy").dateOrder).toBe("dmy");
+    expect(suggest(csv(["04/13/2026", "05/03/2026"]), "dmy").dateOrder).toBe("mdy");
+    expect(suggest(csv(["2026-04-03", "2026-05-03"]), "mdy").dateOrder).toBe("ymd");
+  });
+
+  it("uses the region's order when every date fits both ways", () => {
+    const text = csv(["03/04/2026", "05/06/2026"]);
+    const us = suggest(text, "mdy");
+    expect(us.dateOrder).toBe("mdy");
+    expect(parseGenericCsv(text, us).fuel[0]!.dateIso).toBe("2026-03-04");
+    expect(suggest(text, "dmy").dateOrder).toBe("dmy");
+  });
+
+  it("keeps the header-only suggestion working without rows", () => {
+    expect(suggestGenericMapping(["Date", "Km", "Litres"]).dateOrder).toBe("ymd");
+  });
+
+  it("ignores delimiters inside quoted headings", () => {
+    expect(detectDelimiter('"Name, Full";Mileage\nA;1000')).toBe(";");
+    expect(detectDelimiter('"a;b;c",d\n1,2')).toBe(",");
+    expect(detectDelimiter("a\tb\tc")).toBe("\t");
   });
 });

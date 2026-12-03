@@ -163,7 +163,9 @@ function Root() {
     <AppContext.Provider value={api}>
       <StatusBar style={p.scheme === "dark" ? "light" : "dark"} />
       <SafeAreaView edges={["top", "left", "right"]} style={[styles.root, { backgroundColor: p.bg }]}>
-        {garage.status === "corrupt" ? (
+        {garage.status === "unreadable" ? (
+          <UnreadableScreen />
+        ) : garage.status === "corrupt" ? (
           <CorruptScreen />
         ) : (
           <>
@@ -197,6 +199,36 @@ function SheetHost({ request }: { request: SheetRequest | null }) {
     case "reminder":
       return <ReminderSheet key={request.ruleId ?? request.serviceTypeId ?? "new"} ruleId={request.ruleId} presetTypeId={request.serviceTypeId} vehicle={vehicle} />;
   }
+}
+
+/** Storage could not be read. Only reading again is offered, so the stored data is never overwritten. */
+function UnreadableScreen() {
+  const { t, garage } = useApp();
+  const p = usePalette();
+  const { toast } = useFeedback();
+  const [busy, setBusy] = useState(false);
+
+  async function retry() {
+    setBusy(true);
+    const ok = await garage.retry();
+    setBusy(false);
+    if (!ok) toast(t("common.failed"));
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.corrupt} testID="unreadable-screen">
+      <View style={[styles.corruptIcon, { backgroundColor: p.surfaceAlt }]}>
+        <Icon name="file" size={36} color={p.overdue} />
+      </View>
+      <Text accessibilityRole="header" style={[TYPE.title, { color: p.text, textAlign: "center" }]}>
+        {t("corrupt.title")}
+      </Text>
+      <Text style={[TYPE.body, { color: p.textMuted, textAlign: "center" }]}>{t("common.failed")}</Text>
+      <View style={{ alignSelf: "stretch", gap: SPACE.sm, marginTop: SPACE.lg }}>
+        <Button label={t("saveError.retry")} onPress={() => void retry()} disabled={busy} testID="unreadable-retry" />
+      </View>
+    </ScrollView>
+  );
 }
 
 function CorruptScreen() {

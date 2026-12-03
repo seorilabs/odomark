@@ -9,7 +9,8 @@ import {
   type KeyValueStoragePort,
 } from "@seorilabs/product-core";
 
-export type GarageStatus = "loading" | "ready" | "corrupt";
+/** `unreadable`: storage could not be read at all, so nothing is written until a read works. */
+export type GarageStatus = "loading" | "ready" | "corrupt" | "unreadable";
 
 export function newId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -24,6 +25,8 @@ export interface GarageStore {
   state: GarageState;
   /** Load from storage. A damaged document is copied aside and never overwritten silently. */
   hydrate: (storage: KeyValueStoragePort) => Promise<void>;
+  /** Read storage again after a read failure. Resolves true once it could be read. */
+  retry: () => Promise<boolean>;
   /**
    * Apply a change and write it. Resolves false when the write fails; the screen then goes back to
    * the last saved state, so nothing is shown that would be gone after a restart.
@@ -46,11 +49,11 @@ export function useGarage(): GarageStore {
     try {
       raw = await storage.getString(GARAGE_STORAGE_KEY);
     } catch (error: unknown) {
-      // Never show an empty garage here: the next save would overwrite what is stored. The
-      // recovery screen leaves the stored data alone until the person restores or starts over.
+      // Never show an empty garage here: the next save would overwrite what is stored, and no
+      // copy can be kept of data that cannot be read. Writes stay blocked until a read works.
       console.warn("Odomark: reading saved data failed", error);
-      saved.current = { state: stateRef.current, status: "corrupt" };
-      setStatus("corrupt");
+      saved.current = { state: stateRef.current, status: "unreadable" };
+      setStatus("unreadable");
       return;
     }
     const loaded = deserializeGarage(raw);
@@ -74,6 +77,7 @@ export function useGarage(): GarageStore {
   }, []);
 
   const replace = useCallback(async (next: GarageState): Promise<boolean> => {
+    if (saved.current.status === "unreadable") return false;
     stateRef.current = next;
     setState(next);
     setStatus("ready");
@@ -109,5 +113,13 @@ export function useGarage(): GarageStore {
     [replace],
   );
 
-  return useMemo(() => ({ status, state, hydrate, update }), [status, state, hydrate, update]);
+  const retry = useCallback(async (): Promise<boolean> => {
+    const storage = storageRef.current;
+    if (!storage || saved.current.status !== "unreadable") return false;
+    storageRef.current = null;
+    await hydrate(storage);
+    return saved.current.status !== "unreadable";
+  }, [hydrate]);
+
+  return useMemo(() => ({ status, state, hydrate, retry, update }), [status, state, hydrate, retry, update]);
 }

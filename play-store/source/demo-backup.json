@@ -1,0 +1,929 @@
+{
+  "schemaVersion": 1,
+  "appSlug": "odomark",
+  "exportedAtIso": "2026-12-03T01:01:55.586335Z",
+  "payload": {
+    "schemaVersion": 1,
+    "vehicles": [
+      {
+        "id": "demo-daily",
+        "name": "Daily Driver",
+        "fuelType": "gasoline",
+        "distanceUnit": "mi",
+        "volumeUnit": "galUS",
+        "economyUnit": "mpgUS",
+        "currency": "USD",
+        "archived": false,
+        "createdAtIso": "2025-10-09",
+        "year": 2019
+      },
+      {
+        "id": "demo-wagon",
+        "name": "Family Wagon",
+        "fuelType": "gasoline",
+        "distanceUnit": "mi",
+        "volumeUnit": "galUS",
+        "economyUnit": "mpgUS",
+        "currency": "USD",
+        "archived": false,
+        "createdAtIso": "2025-10-09",
+        "year": 2016
+      }
+    ],
+    "fuel": [
+      {
+        "id": "demo-daily-f0",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-10-04",
+        "odometer": 41200,
+        "volume": 8.33,
+        "totalCost": 26.87,
+        "unitPrice": 3.226,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f1",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-10-14",
+        "odometer": 41459,
+        "volume": 8.49,
+        "totalCost": 29.92,
+        "unitPrice": 3.524,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f2",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-10-27",
+        "odometer": 41738,
+        "volume": 9.15,
+        "totalCost": 28.08,
+        "unitPrice": 3.069,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f3",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-11-06",
+        "odometer": 42030,
+        "volume": 9.53,
+        "totalCost": 32.49,
+        "unitPrice": 3.409,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f4",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-11-20",
+        "odometer": 42323,
+        "volume": 9.41,
+        "totalCost": 30.03,
+        "unitPrice": 3.191,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f5",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-12-03",
+        "odometer": 42602,
+        "volume": 10.08,
+        "totalCost": 35.64,
+        "unitPrice": 3.536,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f6",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-12-13",
+        "odometer": 42855,
+        "volume": 8.98,
+        "totalCost": 28.29,
+        "unitPrice": 3.15,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f7",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-12-24",
+        "odometer": 43104,
+        "volume": 9.07,
+        "totalCost": 29.75,
+        "unitPrice": 3.28,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f8",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-01-04",
+        "odometer": 43383,
+        "volume": 9.95,
+        "totalCost": 34.99,
+        "unitPrice": 3.517,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f9",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-01-17",
+        "odometer": 43663,
+        "volume": 10.19,
+        "totalCost": 31.59,
+        "unitPrice": 3.1,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f10",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-01-28",
+        "odometer": 43933,
+        "volume": 9.56,
+        "totalCost": 34.43,
+        "unitPrice": 3.601,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f11",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-02-10",
+        "odometer": 44165,
+        "volume": 8.42,
+        "totalCost": 29.24,
+        "unitPrice": 3.473,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f12",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-02-21",
+        "odometer": 44451,
+        "volume": 10.05,
+        "totalCost": 36.23,
+        "unitPrice": 3.605,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f13",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-03-05",
+        "odometer": 44746,
+        "volume": 9.6,
+        "totalCost": 31.52,
+        "unitPrice": 3.283,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f14",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-03-16",
+        "odometer": 45044,
+        "volume": 9.67,
+        "totalCost": 33.84,
+        "unitPrice": 3.499,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f15",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-03-30",
+        "odometer": 45341,
+        "volume": 9.54,
+        "totalCost": 30.15,
+        "unitPrice": 3.16,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f16",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-04-13",
+        "odometer": 45625,
+        "volume": 9.24,
+        "totalCost": 29.78,
+        "unitPrice": 3.223,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f17",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-04-27",
+        "odometer": 45898,
+        "volume": 8.73,
+        "totalCost": 28.44,
+        "unitPrice": 3.258,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f18",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-05-06",
+        "odometer": 46154,
+        "volume": 8.35,
+        "totalCost": 27.15,
+        "unitPrice": 3.252,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f19",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-05-17",
+        "odometer": 46464,
+        "volume": 10.17,
+        "totalCost": 34.71,
+        "unitPrice": 3.413,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f20",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-05-31",
+        "odometer": 46761,
+        "volume": 9.64,
+        "totalCost": 31.84,
+        "unitPrice": 3.303,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f21",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-06-14",
+        "odometer": 47034,
+        "volume": 8.83,
+        "totalCost": 28.33,
+        "unitPrice": 3.208,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f22",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-06-27",
+        "odometer": 47339,
+        "volume": 9.83,
+        "totalCost": 32.67,
+        "unitPrice": 3.324,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f23",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-07-10",
+        "odometer": 47609,
+        "volume": 8.73,
+        "totalCost": 32.2,
+        "unitPrice": 3.688,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f24",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-07-23",
+        "odometer": 47914,
+        "volume": 9.84,
+        "totalCost": 35.43,
+        "unitPrice": 3.601,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f25",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-08-02",
+        "odometer": 48223,
+        "volume": 9.92,
+        "totalCost": 32.93,
+        "unitPrice": 3.32,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f26",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-08-11",
+        "odometer": 48516,
+        "volume": 9.51,
+        "totalCost": 31.86,
+        "unitPrice": 3.35,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f27",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-08-22",
+        "odometer": 48834,
+        "volume": 10.06,
+        "totalCost": 30.75,
+        "unitPrice": 3.057,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f28",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-09-05",
+        "odometer": 49143,
+        "volume": 10.11,
+        "totalCost": 35.7,
+        "unitPrice": 3.531,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f29",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-09-19",
+        "odometer": 49417,
+        "volume": 8.89,
+        "totalCost": 28.01,
+        "unitPrice": 3.151,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f30",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-09-28",
+        "odometer": 49735,
+        "volume": 10.09,
+        "totalCost": 32.48,
+        "unitPrice": 3.219,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f31",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-10-11",
+        "odometer": 50027,
+        "volume": 9.33,
+        "totalCost": 29.09,
+        "unitPrice": 3.118,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f32",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-10-25",
+        "odometer": 50322,
+        "volume": 9.6,
+        "totalCost": 33.02,
+        "unitPrice": 3.44,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f33",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-11-04",
+        "odometer": 50588,
+        "volume": 8.61,
+        "totalCost": 31.51,
+        "unitPrice": 3.66,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f34",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-11-17",
+        "odometer": 50888,
+        "volume": 9.52,
+        "totalCost": 32.02,
+        "unitPrice": 3.363,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-daily-f35",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-11-26",
+        "odometer": 51206,
+        "volume": 10.1,
+        "totalCost": 36.18,
+        "unitPrice": 3.582,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f0",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2025-10-04",
+        "odometer": 88600,
+        "volume": 11.45,
+        "totalCost": 39.08,
+        "unitPrice": 3.413,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f1",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2025-10-16",
+        "odometer": 88886,
+        "volume": 12.11,
+        "totalCost": 37.47,
+        "unitPrice": 3.094,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f2",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2025-11-03",
+        "odometer": 89154,
+        "volume": 11.14,
+        "totalCost": 38.68,
+        "unitPrice": 3.472,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f3",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2025-11-19",
+        "odometer": 89443,
+        "volume": 12.22,
+        "totalCost": 42.01,
+        "unitPrice": 3.438,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f4",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2025-12-02",
+        "odometer": 89725,
+        "volume": 12.84,
+        "totalCost": 44.84,
+        "unitPrice": 3.492,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f5",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2025-12-19",
+        "odometer": 90014,
+        "volume": 13.49,
+        "totalCost": 46.76,
+        "unitPrice": 3.466,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f6",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-01-03",
+        "odometer": 90278,
+        "volume": 12.02,
+        "totalCost": 38.57,
+        "unitPrice": 3.209,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f7",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-01-15",
+        "odometer": 90544,
+        "volume": 12.39,
+        "totalCost": 39.61,
+        "unitPrice": 3.197,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f8",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-01-28",
+        "odometer": 90813,
+        "volume": 12.71,
+        "totalCost": 39.25,
+        "unitPrice": 3.088,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f9",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-02-09",
+        "odometer": 91101,
+        "volume": 13.12,
+        "totalCost": 40.61,
+        "unitPrice": 3.095,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f10",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-02-22",
+        "odometer": 91360,
+        "volume": 12.11,
+        "totalCost": 41.11,
+        "unitPrice": 3.395,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f11",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-03-11",
+        "odometer": 91661,
+        "volume": 12.34,
+        "totalCost": 41.38,
+        "unitPrice": 3.353,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f12",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-03-29",
+        "odometer": 91946,
+        "volume": 11.9,
+        "totalCost": 37.01,
+        "unitPrice": 3.11,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f13",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-04-15",
+        "odometer": 92232,
+        "volume": 11.94,
+        "totalCost": 39.99,
+        "unitPrice": 3.349,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f14",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-05-02",
+        "odometer": 92528,
+        "volume": 12.56,
+        "totalCost": 43.51,
+        "unitPrice": 3.464,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f15",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-05-14",
+        "odometer": 92808,
+        "volume": 11.72,
+        "totalCost": 42.2,
+        "unitPrice": 3.601,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f16",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-05-27",
+        "odometer": 93098,
+        "volume": 12.25,
+        "totalCost": 38.47,
+        "unitPrice": 3.14,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f17",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-06-09",
+        "odometer": 93371,
+        "volume": 11.47,
+        "totalCost": 41.76,
+        "unitPrice": 3.641,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f18",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-06-24",
+        "odometer": 93690,
+        "volume": 13.11,
+        "totalCost": 40.81,
+        "unitPrice": 3.113,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f19",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-07-11",
+        "odometer": 94010,
+        "volume": 13.06,
+        "totalCost": 47.93,
+        "unitPrice": 3.67,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f20",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-07-29",
+        "odometer": 94284,
+        "volume": 11.25,
+        "totalCost": 37.81,
+        "unitPrice": 3.361,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f21",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-08-11",
+        "odometer": 94606,
+        "volume": 13.24,
+        "totalCost": 41.77,
+        "unitPrice": 3.155,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f22",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-08-23",
+        "odometer": 94888,
+        "volume": 11.52,
+        "totalCost": 40.92,
+        "unitPrice": 3.552,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f23",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-09-07",
+        "odometer": 95190,
+        "volume": 12.68,
+        "totalCost": 44.61,
+        "unitPrice": 3.518,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f24",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-09-25",
+        "odometer": 95496,
+        "volume": 12.74,
+        "totalCost": 40.12,
+        "unitPrice": 3.149,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f25",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-10-09",
+        "odometer": 95756,
+        "volume": 10.96,
+        "totalCost": 38.59,
+        "unitPrice": 3.521,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f26",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-10-21",
+        "odometer": 96021,
+        "volume": 10.95,
+        "totalCost": 37.49,
+        "unitPrice": 3.424,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f27",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-11-06",
+        "odometer": 96319,
+        "volume": 12.23,
+        "totalCost": 37.74,
+        "unitPrice": 3.086,
+        "isFull": true,
+        "missedBefore": false
+      },
+      {
+        "id": "demo-wagon-f28",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-11-22",
+        "odometer": 96586,
+        "volume": 11.3,
+        "totalCost": 38.77,
+        "unitPrice": 3.431,
+        "isFull": true,
+        "missedBefore": false
+      }
+    ],
+    "services": [
+      {
+        "id": "s1",
+        "vehicleId": "demo-daily",
+        "dateIso": "2025-11-03",
+        "serviceTypeIds": [
+          "air_filter",
+          "cabin_filter"
+        ],
+        "odometer": 41778,
+        "cost": 64.0,
+        "shop": "Main St Auto"
+      },
+      {
+        "id": "s2",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-06-26",
+        "serviceTypeIds": [
+          "engine_oil",
+          "oil_filter"
+        ],
+        "odometer": 47074,
+        "cost": 79.9,
+        "shop": "Main St Auto"
+      },
+      {
+        "id": "s3",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-08-05",
+        "serviceTypeIds": [
+          "tire_rotation"
+        ],
+        "odometer": 48263,
+        "cost": 25.0,
+        "shop": "Tire Depot"
+      },
+      {
+        "id": "s4",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-09-19",
+        "serviceTypeIds": [
+          "brake_pads"
+        ],
+        "odometer": 49457,
+        "cost": 289.0,
+        "shop": "Main St Auto"
+      },
+      {
+        "id": "s5",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-05-07",
+        "serviceTypeIds": [
+          "engine_oil",
+          "oil_filter"
+        ],
+        "odometer": 92568,
+        "cost": 92.5,
+        "shop": "Quick Lube"
+      },
+      {
+        "id": "s6",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-10-04",
+        "serviceTypeIds": [
+          "battery"
+        ],
+        "odometer": 95536,
+        "cost": 189.0,
+        "shop": "Quick Lube"
+      }
+    ],
+    "expenses": [
+      {
+        "id": "e1",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-04-07",
+        "category": "insurance",
+        "amount": 612.0
+      },
+      {
+        "id": "e2",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-07-06",
+        "category": "tax_registration",
+        "amount": 185.0
+      },
+      {
+        "id": "e30",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-05-17",
+        "category": "wash",
+        "amount": 14.0
+      },
+      {
+        "id": "e31",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-07-26",
+        "category": "wash",
+        "amount": 14.0
+      },
+      {
+        "id": "e32",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-09-24",
+        "category": "wash",
+        "amount": 14.0
+      },
+      {
+        "id": "e33",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-11-12",
+        "category": "wash",
+        "amount": 14.0
+      },
+      {
+        "id": "e4",
+        "vehicleId": "demo-daily",
+        "dateIso": "2026-10-19",
+        "category": "parking",
+        "amount": 36.0,
+        "note": "Downtown garage"
+      },
+      {
+        "id": "e5",
+        "vehicleId": "demo-wagon",
+        "dateIso": "2026-04-17",
+        "category": "insurance",
+        "amount": 488.0
+      }
+    ],
+    "reminders": [
+      {
+        "id": "r1",
+        "vehicleId": "demo-daily",
+        "serviceTypeId": "engine_oil",
+        "enabled": true,
+        "notify": true,
+        "everyDistance": 5000,
+        "everyMonths": 6
+      },
+      {
+        "id": "r2",
+        "vehicleId": "demo-daily",
+        "serviceTypeId": "tire_rotation",
+        "enabled": true,
+        "notify": true,
+        "everyDistance": 7500
+      },
+      {
+        "id": "r3",
+        "vehicleId": "demo-daily",
+        "serviceTypeId": "air_filter",
+        "enabled": true,
+        "notify": true,
+        "everyMonths": 12
+      },
+      {
+        "id": "r4",
+        "vehicleId": "demo-daily",
+        "serviceTypeId": "brake_fluid",
+        "enabled": true,
+        "notify": false,
+        "everyMonths": 24
+      },
+      {
+        "id": "r5",
+        "vehicleId": "demo-wagon",
+        "serviceTypeId": "engine_oil",
+        "enabled": true,
+        "notify": true,
+        "everyDistance": 5000,
+        "everyMonths": 6
+      }
+    ],
+    "settings": {
+      "selectedVehicleId": "demo-daily",
+      "lastManualBackupIso": "2026-11-21"
+    }
+  }
+}

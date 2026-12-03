@@ -1,0 +1,6 @@
+fuelup_date,odometer,litres,partial_fuelup,price,missed_fuelup,notes
+2026-05-01,30000,40,0,1.5,0,
+2026-05-15,30500,20,1,1.6,0,top up
+2026-05-30,31000,25,0,1.55,0,
+not a date,31500,30,0,1.5,0,
+2026-06-20,,30,0,1.5,0,

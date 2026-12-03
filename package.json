@@ -1,8 +1,8 @@
 {
-  "name": "seorilabs-starter-template-ad-app",
+  "name": "odomark",
   "version": "0.1.0",
   "private": true,
-  "description": "Seorilabs public React Native (Expo) starter template for offline-first AdMob ad-supported apps (Zero-Firebase default, Google Play first, iOS ready).",
+  "description": "Odomark: an offline car maintenance and fuel log with due-service reminders, Fuelio and Drivvo import, and free CSV and JSON export.",
   "packageManager": "pnpm@11.3.0",
   "engines": {
     "node": ">=24 <27",

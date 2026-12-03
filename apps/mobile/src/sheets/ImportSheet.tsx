@@ -176,7 +176,7 @@ export function ImportSheet() {
       <>
         {header}
         <Text style={[TYPE.body, { color: p.text }]}>{t("import.pickVehicle")}</Text>
-        <ChipRow wrap>
+        <ChipRow wrap role="group" label={t("import.pickVehicle")}>
           {drivvoNames.map((name) => (
             <Chip key={name} action label={name} selected={false} onPress={() => file && showPreview(parseDrivvoCsv(file.text, { vehicleName: name }), file.name)} testID={`import-vehicle-${name}`} />
           ))}
@@ -275,7 +275,7 @@ export function ImportSheet() {
           <Text style={[TYPE.body, { color: p.text }]}>{t("import.countExpenses", { count: preview.expenses.length })}</Text>
         </Card>
         <SectionLabel>{t("import.target")}</SectionLabel>
-        <ChipRow wrap>
+        <ChipRow wrap role="radiogroup" label={t("import.target")}>
           <Chip label={t("import.newVehicle")} selected={target === "new"} onPress={() => setTarget("new")} testID="import-target-new" />
           {vehicles.map((v) => (
             <Chip key={v.id} label={v.name} selected={target === v.id} onPress={() => setTarget(v.id)} testID={`import-target-${v.id}`} />

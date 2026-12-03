@@ -73,7 +73,7 @@ export function StatsScreen() {
         <ScreenTitle title={t("stats.title")} />
         <VehicleSwitcher showAdd={false} />
         <View style={styles.body}>
-          <Segmented options={periods} value={period} onChange={setPeriod} testID="stats-period" />
+          <Segmented options={periods} value={period} onChange={setPeriod} testID="stats-period" label={t("stats.title")} />
 
           <Card testID="stats-economy">
             <Text accessibilityRole="header" style={[TYPE.heading, { color: p.text }]}>

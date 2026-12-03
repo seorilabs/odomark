@@ -140,7 +140,7 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
       <Text style={[TYPE.label, { color: p.textMuted }]}>{vehicle.name}</Text>
       <View style={{ gap: 6 }}>
         <Text style={[TYPE.label, { color: p.text }]}>{t("reminderSheet.item")}</Text>
-        <ChipRow wrap>
+        <ChipRow wrap role="radiogroup" label={t("reminderSheet.item")}>
           {SERVICE_TYPE_IDS.filter((id) => id !== "other").map((id) => (
             <Chip key={id} label={serviceTypeLabel(id, t)} selected={typeId === id} onPress={() => pickType(id)} testID={`reminder-type-${id}`} />
           ))}

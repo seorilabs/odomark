@@ -201,7 +201,7 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
       <ChoiceGroup label={t("vehicle.economyUnit")} options={ECONOMY_UNITS} value={economyUnit} onChange={setEconomyUnit} labelOf={(v) => economyLabel(v, t)} testID="vehicle-economy" />
       <View style={{ gap: 6 }}>
         <Text style={[TYPE.label, { color: p.text }]}>{t("vehicle.currency")}</Text>
-        <ChipRow wrap>
+        <ChipRow wrap role="radiogroup" label={t("vehicle.currency")}>
           {currencies.slice(0, 8).map((c) => (
             <Chip key={c} label={c} selected={currency === c} onPress={() => setCurrency(c)} testID={`vehicle-currency-${c}`} />
           ))}

@@ -126,15 +126,18 @@ export function Segmented<T extends string | number>({
   value,
   onChange,
   testID,
+  label,
 }: {
   options: readonly { key: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
   testID: string;
+  /** Names the group for screen readers. */
+  label?: string;
 }) {
   const p = usePalette();
   return (
-    <View accessibilityRole="radiogroup" style={[styles.segmented, { backgroundColor: p.surfaceAlt, borderColor: p.line }]}>
+    <View role="radiogroup" aria-label={label} style={[styles.segmented, { backgroundColor: p.surfaceAlt, borderColor: p.line }]}>
       {options.map((o) => {
         const selected = o.key === value;
         return (

@@ -322,3 +322,37 @@ N5. 사소(웹 접근성) 칩 역할을 바꾼 뒤 칩 묶음에 이름이 없�
 - 16. 320 폭 달력 칸 가로 42와 단위 칩 "L" 폭 37~38: WCAG 2.5.8 AA(24)를 넘고 높이는 44다.
 - 17. 390 폭에서 "Choose another file" 두 줄: 버튼이 잘리지 않고 누를 수 있다.
 - 실기기 항목은 검수자 목록 그대로 AC-8과 함께 남긴다. `decimal-pad` 자판의 쉼표 입력은 단가 경로와 함께 기기에서 본다.
+
+### 검수자 재확인 2
+
+- 시작·종료 시각·후보 SHA: 2026-12-03T01:40:58Z ~ 2026-12-03T01:53:46Z(KST 10:40:58 ~ 10:53:46), `fbf3fd6`(브랜치 `feat/odomark-v1`). 시작과 끝에 HEAD가 `fbf3fd6`이고 `git diff fbf3fd6 -- apps packages`가 비어 있었다. 추적되지 않은 `round-3.md`는 건드리지 않았다. 개발 서버는 내내 200을 돌려줬고 검수자는 서버를 건드리지 않았다.
+- 범위와 환경: 조정자가 정한 대로 문제 2, N1, N2, N3, N5와 이번 수정 주변의 회귀만 봤다. N4, 15, 16, 17은 구현자가 남긴 이유를 받아들이고 다시 보지 않았다. 공용 Playwright Chromium, 항목마다 새 브라우저 컨텍스트를 썼다. 로캘과 시간대는 언어에 맞췄다(ko-KR·Asia/Seoul, id-ID·Asia/Jakarta, vi-VN·Asia/Ho_Chi_Minh, ja-JP·Asia/Tokyo, de-DE·Europe/Berlin, fr-FR·Europe/Paris, en-US·America/New_York). 증거는 `scratchpad/qa/round-2/recheck-2/`의 `scripts/`, `shots/`(30장), `contact/`, `dumps/`, `logs/`, `files/`에 있다. 브라우저 콘솔 오류는 0건이다.
+
+- 기능 판정: passed
+- UX 판정: passed
+
+남은 주요 결함이었던 문제 2(단가 칸 천 단위)가 해결되어 기능도 통과다. N1과 N5는 일부만 해결됐지만 둘 다 웹에서만 보이는 사소한 접근성 문제이고 키보드로 핵심 작업을 끝낼 수 있어 판정에 반영하지 않았다.
+
+| 문제 | 판정 | 재확인한 내용 | 남은 것과 증거 |
+|---|---|---|---|
+| 2. 단가 칸 천 단위 | 해결 | 새 차량의 기본 통화가 언어에 맞게 잡히고(ko KRW, id IDR, vi VND, ja JPY, de·fr EUR, en USD) 단가가 다음처럼 저장된다. ko "1,799"와 "1799"는 1799(총액 71960, "자동 계산: ₩71,960"). id "10.000"과 "10000"은 10000(총액 300000). vi "23.500"과 "23500"은 23500. ja "1,650"은 1650, "170"은 170. de "1.799"와 "1,799", fr "1.799"와 "1,799", en "1.799", "1,799", "3.459"는 모두 소수(1.799, 3.459)다. 통화만 바꿔도 규칙이 따라간다(en에 KRW면 "1,799"가 1799, ko에 USD면 "1.799"가 1.799). 저장한 기록을 다시 열어 Save해도 값이 바뀌지 않는다. Chromium의 통화 소수 자리는 KRW, JPY, IDR, VND, HUF, CLP가 0, EUR, USD, PLN, TRY, BRL, CNY, TWD가 2다. | 기기 항목: `priceUsesGrouping`은 `Intl` 통화 소수 자리를 쓰므로 Android Hermes의 `Intl`이 IDR, VND 등에서 같은 값을 주는지는 기기에서 본다. `dumps/r30-price.json`, `contact/r30-r33.png` |
+| N1. 확인창 키보드 | 일부 해결 | 큰 증가, Discard, Couldn't save, 삭제, 전체 삭제 확인창에서 Tab과 Shift+Tab이 두 버튼 사이만 오간다. Escape나 Cancel 뒤에는 확인창을 연 버튼(Save, Delete, Delete all data)으로 포커스가 돌아온다. OK를 Space로 눌러 저장하면 Log fill-up으로, Discard 뒤에는 Log fill-up으로, 쓰기 회복 뒤 Try again이면 Log fill-up으로, 정비 저장 뒤 "Not now"면 + 버튼으로 돌아간다. | 사소(웹): 시트 배경막은 `tabindex=-1`이 됐지만 RN Web Modal의 포커스 가둠이 Modal 안의 첫 요소에 직접 포커스를 주어 여전히 포커스를 받는다. 시트 7종 중 주유 시트만 Odometer로 열리고 나머지 6종(기록 추가, 정비, 비용, 규칙, 차량 편집, 규칙 카드 Edit)과 "Set reminder"로 이어진 규칙 시트는 `aria-hidden` 배경막에 포커스가 간 채 열린다. Save 다음 Tab과 Close 앞 Shift+Tab도 여기 멈추고, 어두운 배경 띠에 포커스 링이 그려지며, 여기서 Enter를 누르면 "Discard your changes?"가 뜬다. 제안: 배경막을 tabindex가 없는 View(웹 클릭이나 responder 처리)로 바꾸고 시트가 열리면 첫 칸이나 제목에 포커스를 준다. 사소(웹): History에서 기록을 지우면 연 항목이 사라져 포커스가 문서 처음으로 간다. `dumps/r31-focus.json`, `dumps/r33-misc.json`, `shots/r31-set-reminder-focus.png`, `contact/r30-r33.png` |
+| N2. 실패한 전체 삭제 | 해결 | 쓰기 예외 중 Delete all data에서 "Couldn't save" 뒤 Cancel하면 화면과 저장소가 모두 3대, 29건 그대로이고 알림 예약 2건도 남는다. 쓰기를 되살린 뒤 비용을 저장하고 새로고침해도 데이터가 그대로 이어진다. 회복 뒤 Try again이면 "All data deleted", 첫 화면, 저장 키 0개, 알림 0건이고 새로고침 뒤에도 첫 화면이다. 쓰기 실패가 없는 보통 삭제와 확인창 Cancel도 정상이고, 삭제 뒤 새 차량을 만들 수 있다. | `dumps/r32-n2-n3-n5.json`(`n2_*`), `shots/r32-n2-after-cancel.png` |
+| N3. 백업이 아닌 JSON | 해결 | Settings 복원에서 `{"hello":"world"}`, 봉투 버전 없음, 버전 0, 버전 1.5, payload 버전 없음은 "That file isn't an Odomark backup."이다. 봉투 버전 2와 99, payload 버전 99는 "newer version" 안내다. 다른 앱 백업, null 차량, 잘린 JSON은 거절되고 정상 백업은 Replace 확인창이 뜬다. 거절된 경우 모두 저장 데이터가 그대로다. 손상 화면에서도 같은 문구다. 저장 데이터의 버전이 없거나 2이면 시작 때 손상 화면을 보인다. | 버전이 문자열 "2"인 봉투도 "newer"로 본다. 앱이 만들지 않는 형식이라 판정과 무관하다. `dumps/r32-n2-n3-n5.json`(`n3_*`) |
+| N5. 칩 묶음 이름 | 일부 해결 | 이름 있는 radiogroup: 차량 "Vehicles"(Garage, History, Stats, 시트 위), History 필터 "History", 차량 시트의 Fuel, Distance, Fuel volume, Show economy as, 가져오기 미리보기의 단위 3묶음. 정비 항목은 group "Work done"이다. "+ Add vehicle"은 묶음 밖에 있고 차량 칩 다음 Tab 위치다. 차량 칩은 Space와 Enter로 바뀐다. | 사소(웹): 묶음이 없는 radio가 남아 있다. 비용 종류 7개, 규칙 정비 항목 15개, 차량 시트 통화 8개, 가져오기 대상 4개다. Stats 기간 radiogroup은 이름이 없다. `dumps/r32-n2-n3-n5.json`(`n5`) |
+
+이번 수정 주변의 회귀:
+
+- 차량 칩 줄: radiogroup을 감싼 뒤에도 320 zoom 1.3, 360 de zoom 1.3, 390에서 칩과 "+ Add vehicle"의 높이와 줄이 맞는다. 가로 스크롤로 "+ Add vehicle"까지 가고 눌러 차량 시트가 열린다. History 필터 Services는 정비 행만 보인다. 증거: `dumps/r32-n2-n3-n5.json`(`layout_*`), `dumps/r33-misc.json`(`hscroll`), `contact/r32.png`
+- 확인창 포커스 복귀가 다음 시트를 방해하지 않는다. 정비 저장 뒤 "Set reminder"로 규칙 시트가 열리고 포커스가 시트 안(위 N1의 배경막)에 있다. Not now 뒤 토스트 "Service saved"가 뜬다. 달력은 날짜 칸으로 포커스가 돌아온다.
+- 1회차 흐름: 새 차량, 주유 4건(연비 토스트), 정비 뒤 규칙 권유와 규칙 저장, 비용, History 필터와 편집과 삭제, CSV 3종, 백업과 복원(건수 같음), 정비 이력 PDF(광고 시청 뒤 생성), 전체 삭제와 새로고침 뒤 첫 화면이 모두 정상이다. 가져오기 7종(픽스처 6종과 아주 큰 수가 든 CSV)을 넣고 새로고침해도 손상 화면이 아니다(10대, 주유 50건). 증거: `dumps/r34-regression.json`
+
+실기기에서만 확인할 수 있는 항목은 "검수자 재확인"의 목록과 같다. 추가로 Android Hermes `Intl`의 통화 소수 자리(문제 2의 단가 규칙)를 기기 항목에 넣는다.
+
+### 구현자 후속 수정 2(재확인 2 뒤)
+
+재확인 2에서 판정 밖으로 남긴 웹 사소 문제 중 두 가지를 3회차 전에 고쳤다.
+
+- N1 남은 부분: 시트와 달력의 배경 닫기 영역을 누를 수 있는 버튼 대신 터치만 받는 View로 바꿨다. 웹 Modal의 포커스 가둠이 더는 배경막에 포커스를 주지 않는다. 구현자 확인: 주유, 차량, 가져오기 시트에서 열릴 때와 Tab 40회 동안 숨은 요소에 포커스 0회. 시트 위쪽과 달력 바깥을 누르면 여전히 닫힌다.
+- N5 남은 부분: 비용 종류, 규칙 정비 항목, 차량 통화, 가져오기 대상은 이름 있는 radiogroup, Drivvo 차량 고르기는 이름 있는 group, Stats 기간은 이름 있는 radiogroup이다. 구현자 확인: 차량 시트의 모든 radio가 이름 있는 묶음 안, Stats 기간 묶음 이름 "Stats".
+- History에서 기록을 지운 뒤 포커스가 문서 처음으로 가는 것은 지운 항목 자리가 사라지는 웹 동작이라 남긴다.

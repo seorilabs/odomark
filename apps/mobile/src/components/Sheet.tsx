@@ -1,5 +1,5 @@
 import React, { useCallback, type ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RADIUS, SPACE, TYPE, usePalette } from "../theme/tokens";
 import { useApp } from "../state/AppContext";
@@ -60,7 +60,7 @@ export function Sheet({
           aria-hidden={dialog.open || undefined}
         >
           {/* Tapping outside closes, for touch only: keyboard and screen reader users have the Close button. */}
-          <Pressable style={styles.flex} tabIndex={-1} focusable={false} importantForAccessibility="no" aria-hidden onPress={() => void requestClose()} />
+          <View style={styles.flex} importantForAccessibility="no" aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={() => void requestClose()} />
           <View
             testID={testID}
             accessibilityViewIsModal

@@ -181,7 +181,7 @@ export function DateField({
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={[styles.calBackdrop, { backgroundColor: p.scrim }]}>
-          <Pressable style={StyleSheet.absoluteFill} tabIndex={-1} focusable={false} importantForAccessibility="no" aria-hidden onPress={() => setOpen(false)} />
+          <View style={StyleSheet.absoluteFill} importantForAccessibility="no" aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={() => setOpen(false)} />
           <View style={[styles.calendar, { backgroundColor: p.surface }]} accessibilityViewIsModal>
             <View style={styles.calHeader}>
               <IconButton icon="chevronLeft" label={labels.previousMonth} onPress={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))} testID="calendar-prev" />

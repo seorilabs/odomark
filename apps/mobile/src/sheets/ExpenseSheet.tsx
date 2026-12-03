@@ -65,7 +65,7 @@ export function ExpenseSheet({ entryId, vehicle }: { entryId?: string; vehicle: 
       <DateField {...dateProps} label={t("fuel.date")} value={dateIso} onChange={setDateIso} testID="expense-date" />
       <View style={{ gap: 6 }}>
         <Text style={[TYPE.label, { color: p.text }]}>{t("expense.category")}</Text>
-        <ChipRow wrap>
+        <ChipRow wrap role="radiogroup" label={t("expense.category")}>
           {EXPENSE_CATEGORIES.map((c) => (
             <Chip key={c} label={t(`expenseCategory.${c}`)} selected={category === c} onPress={() => setCategory(c)} testID={`expense-category-${c}`} />
           ))}

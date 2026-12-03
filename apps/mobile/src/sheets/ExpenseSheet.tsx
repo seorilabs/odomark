@@ -2,19 +2,17 @@ import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { deleteEntry, EXPENSE_CATEGORIES, parseUserNumber, upsertExpense, type ExpenseCategory, type Vehicle } from "@seorilabs/product-core";
 import { DateField, TextField } from "../components/Field";
-import { useFeedback } from "../components/Feedback";
 import { Sheet } from "../components/Sheet";
 import { Button, Chip, ChipRow } from "../components/ui";
 import { useApp } from "../state/AppContext";
 import { newId } from "../state/useGarage";
 import { TYPE, usePalette } from "../theme/tokens";
 import { numberText } from "./FillUpSheet";
-import { useDateFieldProps, useDeleteEntry } from "./shared";
+import { useDateFieldProps, useDeleteEntry, useDirty, useSubmitOnce } from "./shared";
 
 export function ExpenseSheet({ entryId, vehicle }: { entryId?: string; vehicle: Vehicle }) {
-  const { state, t, fmt, today, garage, closeSheet, afterSave } = useApp();
+  const { state, t, fmt, today, save: commit, closeSheet, afterSave } = useApp();
   const p = usePalette();
-  const { toast } = useFeedback();
   const existing = entryId ? state.expenses.find((e) => e.id === entryId) : undefined;
   const [dateIso, setDateIso] = useState(existing?.dateIso ?? today);
   const [category, setCategory] = useState<ExpenseCategory>(existing?.category ?? "insurance");
@@ -23,15 +21,16 @@ export function ExpenseSheet({ entryId, vehicle }: { entryId?: string; vehicle: 
   const [submitted, setSubmitted] = useState(false);
   const dateProps = useDateFieldProps();
   const remove = useDeleteEntry();
+  const dirty = useDirty({ dateIso, category, amount, note });
 
-  const value = parseUserNumber(amount);
+  const value = parseUserNumber(amount, fmt.decimalMark);
   const error = value === undefined ? "required" : !Number.isFinite(value) ? "invalid" : value < 0 ? "negative" : null;
   const shownError = error && (submitted || amount.trim() !== "") ? t(`error.${error}`) : null;
 
-  function save() {
+  async function save() {
     setSubmitted(true);
     if (error || value === undefined) return;
-    garage.update((s) =>
+    const saved = await commit((s) =>
       upsertExpense(s, {
         id: existing?.id ?? newId(),
         vehicleId: vehicle.id,
@@ -41,8 +40,9 @@ export function ExpenseSheet({ entryId, vehicle }: { entryId?: string; vehicle: 
         ...(note.trim() ? { note: note.trim() } : {}),
       }),
     );
-    afterSave(t("expense.saved"));
+    if (saved) afterSave(t("expense.saved"));
   }
+  const submit = useSubmitOnce(save);
 
   return (
     <Sheet
@@ -51,22 +51,13 @@ export function ExpenseSheet({ entryId, vehicle }: { entryId?: string; vehicle: 
       title={existing ? t("expense.editTitle") : t("expense.title")}
       onClose={closeSheet}
       closeLabel={t("common.close")}
+      dirty={dirty}
       footer={
         <>
           {existing ? (
-            <Button
-              variant="danger"
-              label={t("common.delete")}
-              onPress={() =>
-                void remove(() => {
-                  garage.update((s) => deleteEntry(s, "expense", existing.id));
-                  toast(t("common.deleted"));
-                })
-              }
-              testID="expense-delete"
-            />
+            <Button variant="danger" label={t("common.delete")} onPress={() => void remove((s) => deleteEntry(s, "expense", existing.id))} testID="expense-delete" />
           ) : null}
-          <Button label={t("common.save")} onPress={save} disabled={submitted && !!error} style={styles.flex} testID="expense-save" />
+          <Button label={t("common.save")} onPress={submit} disabled={!!shownError} style={styles.flex} testID="expense-save" />
         </>
       }
     >

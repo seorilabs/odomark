@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from "react-native";
 import { addMonths, isIsoDate } from "@seorilabs/product-core";
 import { MIN_TOUCH, RADIUS, SPACE, TABULAR, TYPE, usePalette } from "../theme/tokens";
+import { spaceToPress, webOnly } from "./a11y";
 import { Icon } from "./Icon";
 import { Button, IconButton } from "./ui";
 
@@ -10,6 +11,7 @@ export function TextField({
   value,
   onChangeText,
   error,
+  warning,
   hint,
   suffix,
   keyboardType,
@@ -24,6 +26,8 @@ export function TextField({
   value: string;
   onChangeText: (text: string) => void;
   error?: string | null;
+  /** Shown in place of the hint when the value is allowed but unusual. */
+  warning?: string | null;
   hint?: string | null;
   suffix?: string;
   keyboardType?: KeyboardTypeOptions;
@@ -36,7 +40,9 @@ export function TextField({
 }) {
   const p = usePalette();
   const [focused, setFocused] = useState(false);
-  const border = error ? p.overdue : focused ? p.brand : p.line;
+  const border = error ? p.overdue : focused ? p.brand : p.control;
+  const messageId = testID ? `${testID}-message` : undefined;
+  const message = error ?? warning ?? hint ?? null;
   return (
     <View style={styles.field}>
       <Text style={[TYPE.label, { color: p.text }]} nativeID={testID ? `${testID}-label` : undefined}>
@@ -46,13 +52,19 @@ export function TextField({
         <TextInput
           testID={testID}
           accessibilityLabel={label}
-          accessibilityHint={error ?? hint ?? undefined}
+          accessibilityHint={message ?? undefined}
+          {...webOnly({ "aria-invalid": error ? true : undefined, "aria-describedby": message ? messageId : undefined })}
           value={value}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
           placeholder={placeholder}
           placeholderTextColor={p.textMuted}
-          onFocus={() => setFocused(true)}
+          onFocus={(event) => {
+            setFocused(true);
+            // On the web the browser scrolls only far enough to show the input, which can leave
+            // its message under the sheet footer. Centre it instead. Native sheets avoid the keyboard.
+            if (Platform.OS === "web") (event.target as unknown as { scrollIntoView?: (o: object) => void }).scrollIntoView?.({ block: "center" });
+          }}
           onBlur={() => setFocused(false)}
           autoFocus={autoFocus}
           maxLength={maxLength}
@@ -63,11 +75,17 @@ export function TextField({
         {suffix ? <Text style={[TYPE.label, { color: p.textMuted }]}>{suffix}</Text> : null}
       </View>
       {error ? (
-        <Text accessibilityLiveRegion="polite" style={[TYPE.caption, { color: p.overdue }]}>
+        <Text nativeID={messageId} accessibilityLiveRegion="polite" style={[TYPE.caption, { color: p.overdue }]}>
           {error}
         </Text>
+      ) : warning ? (
+        <Text nativeID={messageId} accessibilityLiveRegion="polite" style={[TYPE.caption, { color: p.soon, fontWeight: "600" }]} testID={testID ? `${testID}-warning` : undefined}>
+          {warning}
+        </Text>
       ) : hint ? (
-        <Text style={[TYPE.caption, { color: p.textMuted }]}>{hint}</Text>
+        <Text nativeID={messageId} style={[TYPE.caption, { color: p.textMuted }]}>
+          {hint}
+        </Text>
       ) : null}
     </View>
   );
@@ -75,22 +93,29 @@ export function TextField({
 
 export function ToggleRow({ label, hint, value, onValueChange, testID }: { label: string; hint?: string; value: boolean; onValueChange: (v: boolean) => void; testID?: string }) {
   const p = usePalette();
+  const toggle = () => onValueChange(!value);
+  // One focus stop with one name and state: the whole row is the switch, the drawn switch is decoration.
   return (
     <Pressable
       testID={testID}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      onPress={() => onValueChange(!value)}
+      onPress={toggle}
+      {...spaceToPress(toggle)}
       style={styles.toggle}
     >
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[TYPE.body, { color: p.text, fontWeight: "600" }]}>{label}</Text>
         {hint ? <Text style={[TYPE.caption, { color: p.textMuted }]}>{hint}</Text> : null}
       </View>
-      <View aria-hidden pointerEvents="none">
-        <Switch value={value} onValueChange={onValueChange} trackColor={{ true: p.brand, false: p.line }} thumbColor={p.surface} />
+      <View
+        aria-hidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.switchTrack, value ? { backgroundColor: p.brand, borderColor: p.brand } : { backgroundColor: p.surfaceAlt, borderColor: p.control }]}
+      >
+        <View style={[styles.switchThumb, value ? { backgroundColor: p.onBrand, alignSelf: "flex-end" } : { backgroundColor: p.control, alignSelf: "flex-start" }]} />
       </View>
     </Pressable>
   );
@@ -149,14 +174,14 @@ export function DateField({
           setMonth(value.slice(0, 7));
           setOpen(true);
         }}
-        style={[styles.inputWrap, { borderColor: p.line, backgroundColor: p.surface }]}
+        style={[styles.inputWrap, { borderColor: p.control, backgroundColor: p.surface }]}
       >
         <Text style={[TYPE.body, TABULAR, { color: p.text, flex: 1 }]}>{format(value)}</Text>
         <Icon name="chevronRight" size={18} color={p.textMuted} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={[styles.calBackdrop, { backgroundColor: p.scrim }]}>
-          <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={labels.close} onPress={() => setOpen(false)} />
+          <Pressable style={StyleSheet.absoluteFill} focusable={false} importantForAccessibility="no" aria-hidden onPress={() => setOpen(false)} />
           <View style={[styles.calendar, { backgroundColor: p.surface }]} accessibilityViewIsModal>
             <View style={styles.calHeader}>
               <IconButton icon="chevronLeft" label={labels.previousMonth} onPress={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))} testID="calendar-prev" />
@@ -182,6 +207,7 @@ export function DateField({
                     accessibilityRole="button"
                     accessibilityLabel={format(iso)}
                     accessibilityState={{ selected, disabled }}
+                    {...webOnly({ "aria-pressed": selected })}
                     disabled={disabled}
                     onPress={() => {
                       onChange(iso);
@@ -221,8 +247,10 @@ const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, fontSize: 17, minHeight: 48, paddingVertical: SPACE.sm },
   multiline: { minHeight: 72, textAlignVertical: "top" },
   toggle: { flexDirection: "row", alignItems: "center", gap: SPACE.md, minHeight: MIN_TOUCH + 8 },
-  calBackdrop: { flex: 1, justifyContent: "center", padding: SPACE.lg },
-  calendar: { borderRadius: RADIUS.lg, padding: SPACE.md, maxWidth: 400, width: "100%", alignSelf: "center" },
+  switchTrack: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, padding: 2, justifyContent: "center" },
+  switchThumb: { width: 20, height: 20, borderRadius: 10 },
+  calBackdrop: { flex: 1, justifyContent: "center", padding: SPACE.sm },
+  calendar: { borderRadius: RADIUS.lg, paddingVertical: SPACE.md, paddingHorizontal: SPACE.xs, maxWidth: 400, width: "100%", alignSelf: "center" },
   calHeader: { flexDirection: "row", alignItems: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: `${100 / 7}%`, minHeight: 44, alignItems: "center", justifyContent: "center", paddingVertical: 6 },

@@ -1,4 +1,5 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import type { GarageState } from "@seorilabs/product-core";
 import { useFeedback } from "../components/Feedback";
 import { useApp } from "../state/AppContext";
 
@@ -15,12 +16,12 @@ export function useDateFieldProps() {
   };
 }
 
-/** Confirm, close the sheet, then run the deletion. */
+/** Confirm, close the sheet, then delete. The toast appears only once the deletion is written. */
 export function useDeleteEntry() {
-  const { t, closeSheet } = useApp();
-  const { confirm } = useFeedback();
+  const { t, closeSheet, save } = useApp();
+  const { confirm, toast } = useFeedback();
   return useCallback(
-    async (onDelete: () => void) => {
+    async (change: (state: GarageState) => GarageState) => {
       const ok = await confirm({
         title: t("common.deleteEntryTitle"),
         body: t("common.deleteEntryBody"),
@@ -30,8 +31,28 @@ export function useDeleteEntry() {
       });
       if (!ok) return;
       closeSheet();
-      onDelete();
+      if (await save(change)) toast(t("common.deleted"));
     },
-    [confirm, closeSheet, t],
+    [confirm, closeSheet, save, toast, t],
   );
+}
+
+/** True once any of the given form values differs from what the sheet opened with. */
+export function useDirty(values: Record<string, unknown>): boolean {
+  const initial = useRef(JSON.stringify(values)).current;
+  return JSON.stringify(values) !== initial;
+}
+
+/** Wrap an async save so a second tap while the first is still writing does nothing. */
+export function useSubmitOnce(submit: () => Promise<void>): () => void {
+  const busy = useRef(false);
+  const latest = useRef(submit);
+  latest.current = submit;
+  return useCallback(() => {
+    if (busy.current) return;
+    busy.current = true;
+    void latest.current().finally(() => {
+      busy.current = false;
+    });
+  }, []);
 }

@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Modal, StyleSheet, Text, View } from "react-native";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { AccessibilityInfo, Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RADIUS, SPACE, TYPE, usePalette } from "../theme/tokens";
 import { Button } from "./ui";
@@ -102,6 +102,12 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** The pending confirmation, so a sheet can close it first when Escape or Back is pressed. */
+export function usePendingDialog(): { open: boolean; cancel: () => void } {
+  const { request, close } = useContext(DialogContext);
+  return { open: request !== null, cancel: () => close(false) };
+}
+
 /** Registers the calling sheet as the place where dialogs are drawn while it is open. */
 export function useDialogHost(): void {
   const { registerHost } = useContext(DialogContext);
@@ -112,17 +118,36 @@ export function useDialogHost(): void {
 export function DialogLayer() {
   const p = usePalette();
   const { request, close } = useContext(DialogContext);
+  const cancelRef = useRef<ComponentRef<typeof View>>(null);
+  // Move focus into the dialog so keyboard and screen reader users land on it, not behind it.
+  useEffect(() => {
+    if (!request) return undefined;
+    const handle = setTimeout(() => {
+      const target = cancelRef.current;
+      if (!target) return;
+      if (Platform.OS === "web") target.focus();
+      else AccessibilityInfo.sendAccessibilityEvent(target, "focus");
+    }, 50);
+    return () => clearTimeout(handle);
+  }, [request]);
   if (!request) return null;
   return (
     <View style={[StyleSheet.absoluteFill, styles.dialogBackdrop, { backgroundColor: p.scrim }]}>
-      <View testID="confirm-dialog" accessibilityViewIsModal style={[styles.dialog, { backgroundColor: p.surface }]}>
+      <View
+        testID="confirm-dialog"
+        accessibilityViewIsModal
+        role="alertdialog"
+        aria-modal
+        aria-label={request.title}
+        style={[styles.dialog, { backgroundColor: p.surface }]}
+      >
         <Text accessibilityRole="header" style={[TYPE.heading, { color: p.text, fontSize: 18 }]}>
           {request.title}
         </Text>
         <Text style={[TYPE.body, { color: p.textMuted }]}>{request.body}</Text>
         <View style={styles.dialogActions}>
-          <Button compact variant="secondary" label={request.cancelLabel} onPress={() => close(false)} testID="confirm-cancel" style={{ flex: 1 }} />
-          <Button compact variant={request.destructive ? "danger" : "primary"} label={request.confirmLabel} onPress={() => close(true)} testID="confirm-ok" style={{ flex: 1 }} />
+          <Button ref={cancelRef} compact variant="secondary" label={request.cancelLabel} onPress={() => close(false)} testID="confirm-cancel" style={styles.dialogButton} />
+          <Button compact variant={request.destructive ? "danger" : "primary"} label={request.confirmLabel} onPress={() => close(true)} testID="confirm-ok" style={styles.dialogButton} />
         </View>
       </View>
     </View>
@@ -135,4 +160,6 @@ const styles = StyleSheet.create({
   dialogBackdrop: { justifyContent: "center", padding: SPACE.xl },
   dialog: { borderRadius: RADIUS.lg, padding: SPACE.xl, gap: SPACE.md, maxWidth: 420, width: "100%", alignSelf: "center" },
   dialogActions: { flexDirection: "row", gap: SPACE.sm, marginTop: SPACE.sm, flexWrap: "wrap" },
+  // Side by side when both labels fit, one above the other when text is large.
+  dialogButton: { flexGrow: 1, flexShrink: 1, flexBasis: 120 },
 });

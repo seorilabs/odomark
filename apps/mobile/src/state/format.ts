@@ -33,6 +33,8 @@ export interface Formatter {
   monthShortYear: (yyyyMm: string) => string;
   /** Month and day without the year, for chart axes. */
   shortDate: (iso: string) => string;
+  /** Month, day and year, for the axis labels where a chart crosses into another year. */
+  shortDateYear: (iso: string) => string;
   /** Narrow weekday names starting with Sunday. */
   weekdays: string[];
   decimalMark: "." | ",";
@@ -48,6 +50,7 @@ export function createFormatter(locale: SupportedLocale): Formatter {
   // A full year: "Dec 25" would read like a day of the month.
   const monthShortYear = new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" });
   const shortDate = new Intl.DateTimeFormat(tag, { month: "short", day: "numeric", timeZone: "UTC" });
+  const shortDateYear = new Intl.DateTimeFormat(tag, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   const weekdayFormat = new Intl.DateTimeFormat(tag, { weekday: "narrow", timeZone: "UTC" });
   // 2023-01-01 was a Sunday.
   const weekdays = Array.from({ length: 7 }, (_, i) => weekdayFormat.format(new Date(Date.UTC(2023, 0, 1 + i))));
@@ -95,6 +98,7 @@ export function createFormatter(locale: SupportedLocale): Formatter {
     monthShort: (yyyyMm) => monthShort.format(toDate(`${yyyyMm}-01`)),
     monthShortYear: (yyyyMm) => monthShortYear.format(toDate(`${yyyyMm}-01`)),
     shortDate: (iso) => shortDate.format(toDate(iso)),
+    shortDateYear: (iso) => shortDateYear.format(toDate(iso)),
   };
 }
 

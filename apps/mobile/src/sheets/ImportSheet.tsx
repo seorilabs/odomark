@@ -30,6 +30,7 @@ import { useApp } from "../state/AppContext";
 import { distanceLabel, economyLabel, regionDefaults, volumeLabel } from "../state/format";
 import { newId } from "../state/useGarage";
 import { SPACE, TYPE, usePalette } from "../theme/tokens";
+import { useSubmitOnce } from "./shared";
 import { ChoiceGroup } from "./VehicleSheet";
 
 type Step = "pick" | "vehicle" | "map" | "preview";
@@ -38,7 +39,7 @@ const MAP_FIELDS: MapField[] = ["date", "odometer", "volume", "totalCost", "unit
 const SKIPPED_SHOWN = 5;
 
 export function ImportSheet() {
-  const { state, vehicle, t, garage, closeSheet, today } = useApp();
+  const { state, vehicle, t, save: commit, closeSheet, today } = useApp();
   const p = usePalette();
   const { toast } = useFeedback();
   const [step, setStep] = useState<Step>("pick");
@@ -100,8 +101,12 @@ export function ImportSheet() {
         }
       } else {
         const read = readGenericCsv(picked.text);
-        if (read.headers.length < 2 || read.rows.length === 0) {
+        if (read.headers.length < 2) {
           setError(t("import.readFailed"));
+          return;
+        }
+        if (read.rows.length === 0) {
+          setError(t("import.noRows"));
           return;
         }
         setHeaders(read.headers);
@@ -116,7 +121,7 @@ export function ImportSheet() {
     }
   }
 
-  function confirmImport() {
+  async function confirmImport() {
     if (!preview || !units) return;
     const adjusted: ImportPreview = { ...preview, vehicle: { ...preview.vehicle, ...units } };
     const result = mergeImport(
@@ -126,12 +131,13 @@ export function ImportSheet() {
       newId,
       today,
     );
-    garage.update(() => result.state);
+    if (!(await commit(() => result.state))) return;
     closeSheet();
     const count = result.added.fuel + result.added.services + result.added.expenses;
     toast(result.duplicates > 0 ? t("import.doneWithDuplicates", { count, duplicates: result.duplicates }) : t("import.done", { count }));
   }
 
+  const submitImport = useSubmitOnce(confirmImport);
   const formatName = t(`import.format.${format}`);
   const header = file ? (
     <Text style={[TYPE.label, { color: p.textMuted }]} testID="import-detected">
@@ -172,7 +178,7 @@ export function ImportSheet() {
         <Text style={[TYPE.body, { color: p.text }]}>{t("import.pickVehicle")}</Text>
         <ChipRow wrap>
           {drivvoNames.map((name) => (
-            <Chip key={name} label={name} selected={false} onPress={() => file && showPreview(parseDrivvoCsv(file.text, { vehicleName: name }), file.name)} testID={`import-vehicle-${name}`} />
+            <Chip key={name} action label={name} selected={false} onPress={() => file && showPreview(parseDrivvoCsv(file.text, { vehicleName: name }), file.name)} testID={`import-vehicle-${name}`} />
           ))}
         </ChipRow>
       </>
@@ -231,13 +237,21 @@ export function ImportSheet() {
       </>
     );
     footer = (
-      <Button
-        label={t("import.preview")}
-        disabled={!ready}
-        onPress={() => file && showPreview(parseGenericCsv(file.text, mapping), file.name)}
-        style={styles.flex}
-        testID="import-map-preview"
-      />
+      <>
+        {ready ? null : (
+          <Text style={[TYPE.caption, styles.footerNote, { color: p.textMuted }]} testID="import-map-missing">
+            {t("import.mapMissing")}
+          </Text>
+        )}
+        <Button variant="secondary" label={t("import.chooseAnother")} onPress={() => setStep("pick")} compact style={styles.footerSecondary} testID="import-map-back" />
+        <Button
+          label={t("import.preview")}
+          disabled={!ready}
+          onPress={() => file && showPreview(parseGenericCsv(file.text, mapping), file.name)}
+          style={styles.footerPrimary}
+          testID="import-map-preview"
+        />
+      </>
     );
   } else if (step === "preview" && preview && units) {
     const found = preview.fuel.length + preview.services.length + preview.expenses.length;
@@ -317,7 +331,7 @@ export function ImportSheet() {
     footer = (
       <>
         <Button variant="secondary" label={t("import.chooseAnother")} onPress={() => setStep("pick")} compact style={styles.footerSecondary} testID="import-back" />
-        <Button label={t("import.confirm", { count: total })} disabled={total === 0} onPress={confirmImport} style={styles.footerPrimary} testID="import-confirm" />
+        <Button label={t("import.confirm", { count: total })} disabled={total === 0} onPress={submitImport} style={styles.footerPrimary} testID="import-confirm" />
       </>
     );
   }
@@ -333,6 +347,7 @@ const styles = StyleSheet.create({
   // Side by side when both fit, stacked full width when text is large.
   footerSecondary: { flexGrow: 1, flexShrink: 1, flexBasis: 120 },
   footerPrimary: { flexGrow: 2, flexShrink: 1, flexBasis: 160 },
+  footerNote: { flexBasis: "100%" },
   flex: { flex: 1 },
   row: { flexDirection: "row", gap: SPACE.sm },
   hRow: { gap: SPACE.sm, paddingVertical: 2 },

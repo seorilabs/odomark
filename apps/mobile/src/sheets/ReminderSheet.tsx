@@ -20,18 +20,20 @@ import { distanceLabel, serviceTypeLabel } from "../state/format";
 import { newId } from "../state/useGarage";
 import { SPACE, TABULAR, TYPE, usePalette } from "../theme/tokens";
 import { numberText } from "./FillUpSheet";
-import { useDeleteEntry } from "./shared";
+import { useDeleteEntry, useDirty, useSubmitOnce } from "./shared";
 
-function positiveWhole(text: string): { value?: number; error?: string } {
-  const n = parseUserNumber(text);
+/** Intervals are whole kilometres, miles or months; 0,4 months is refused rather than rounded to 0. */
+function positiveWhole(text: string, decimalMark: "." | ",", grouping: boolean): { value?: number; error?: string } {
+  const n = parseUserNumber(text, decimalMark, grouping);
   if (n === undefined) return {};
   if (!Number.isFinite(n)) return { error: "invalid" };
   if (n <= 0) return { error: "not_positive" };
-  return { value: Math.round(n) };
+  if (!Number.isInteger(n)) return { error: "whole" };
+  return { value: n };
 }
 
 export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: string; presetTypeId?: string; vehicle: Vehicle }) {
-  const { state, t, fmt, today, garage, closeSheet, ensureNotificationPermission } = useApp();
+  const { state, t, fmt, today, save: commit, closeSheet, ensureNotificationPermission } = useApp();
   const p = usePalette();
   const { toast } = useFeedback();
   const remove = useDeleteEntry();
@@ -45,6 +47,7 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
   const [notify, setNotify] = useState(initial?.notify ?? true);
   const [denied, setDenied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const dirty = useDirty({ typeId, distance, months, notify });
 
   /** Picking an item that already has a rule edits that rule instead of adding a duplicate. */
   function pickType(id: string) {
@@ -56,8 +59,8 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
     setNotify(rule?.notify ?? true);
   }
 
-  const d = positiveWhole(distance);
-  const m = positiveWhole(months);
+  const d = positiveWhole(distance, fmt.decimalMark, true);
+  const m = positiveWhole(months, fmt.decimalMark, false);
   const missing = d.value === undefined && m.value === undefined && !d.error && !m.error;
   const valid = !d.error && !m.error && !missing;
   const dist = distanceLabel(vehicle.distanceUnit, t);
@@ -108,12 +111,13 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
     setSubmitted(true);
     if (!valid) return;
     const permission = notify ? await ensureNotificationPermission() : undefined;
-    garage.update((s) => upsertReminder(s, { ...draft, id: editing?.id ?? newId() }));
+    if (!(await commit((s) => upsertReminder(s, { ...draft, id: editing?.id ?? newId() })))) return;
     closeSheet();
     // The sheet closes on save, so a refused permission has to be said in the toast.
     toast(permission === "denied" ? t("reminderSheet.notifyDenied") : t("reminderSheet.saved"));
   }
 
+  const submit = useSubmitOnce(save);
   const intervalError = submitted && missing ? t("error.interval") : null;
 
   return (
@@ -123,22 +127,13 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
       title={editing ? t("reminderSheet.editTitle") : t("reminderSheet.title")}
       onClose={closeSheet}
       closeLabel={t("common.close")}
+      dirty={dirty}
       footer={
         <>
           {editing ? (
-            <Button
-              variant="danger"
-              label={t("common.delete")}
-              onPress={() =>
-                void remove(() => {
-                  garage.update((s) => deleteEntry(s, "reminder", editing.id));
-                  toast(t("common.deleted"));
-                })
-              }
-              testID="reminder-delete"
-            />
+            <Button variant="danger" label={t("common.delete")} onPress={() => void remove((s) => deleteEntry(s, "reminder", editing.id))} testID="reminder-delete" />
           ) : null}
-          <Button label={t("common.save")} onPress={() => void save()} disabled={submitted && !valid} style={styles.flex} testID="reminder-save" />
+          <Button label={t("common.save")} onPress={submit} disabled={!!d.error || !!m.error || (submitted && !valid)} style={styles.flex} testID="reminder-save" />
         </>
       }
     >
@@ -153,7 +148,7 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
       </View>
       <Text style={[TYPE.caption, { color: p.textMuted }]}>{t("reminderSheet.intervalHint")}</Text>
       <View style={styles.row}>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField
             label={t("reminderSheet.everyDistance")}
             value={distance}
@@ -164,7 +159,7 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
             testID="reminder-distance"
           />
         </View>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField
             label={t("reminderSheet.everyMonths")}
             value={months}
@@ -193,5 +188,6 @@ export function ReminderSheet({ ruleId, presetTypeId, vehicle }: { ruleId?: stri
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  row: { flexDirection: "row", gap: SPACE.sm },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  pair: { flexGrow: 1, flexBasis: 140, minWidth: 0 },
 });

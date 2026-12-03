@@ -8,6 +8,8 @@ export interface Palette {
   surface: string;
   surfaceAlt: string;
   line: string;
+  /** Outline of an input or an off switch: at least 3:1 against every surface. */
+  control: string;
   brand: string;
   onBrand: string;
   brandSoft: string;
@@ -29,13 +31,14 @@ export const LIGHT: Palette = {
   surface: "#FFFFFF",
   surfaceAlt: "#EFECE4",
   line: "#DDD8CC",
+  control: "#857F72",
   brand: "#1E5B45",
   onBrand: "#FFFFFF",
   brandSoft: "#E1EDE7",
   text: "#1B1F23",
   textMuted: "#5F6468",
   ok: "#5B6B7A",
-  soon: "#A86F00",
+  soon: "#8A5A00",
   overdue: "#C2412D",
   fuel: "#1E5B45",
   service: "#B5762A",
@@ -50,6 +53,7 @@ export const DARK: Palette = {
   surface: "#1D2125",
   surfaceAlt: "#262B30",
   line: "#2E3439",
+  control: "#737A81",
   brand: "#5FB08F",
   onBrand: "#0D1F18",
   brandSoft: "#1F3A2F",

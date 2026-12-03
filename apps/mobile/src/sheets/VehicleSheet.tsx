@@ -22,6 +22,7 @@ import { useApp } from "../state/AppContext";
 import { COMMON_CURRENCIES, distanceLabel, economyLabel, regionDefaults, volumeLabel } from "../state/format";
 import { newId } from "../state/useGarage";
 import { SPACE, TYPE, usePalette } from "../theme/tokens";
+import { useDirty, useSubmitOnce } from "./shared";
 
 export function ChoiceGroup<T extends string>({ label, options, value, onChange, labelOf, disabled, testID }: {
   label: string;
@@ -46,7 +47,7 @@ export function ChoiceGroup<T extends string>({ label, options, value, onChange,
 }
 
 export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
-  const { state, t, today, garage, closeSheet } = useApp();
+  const { state, t, today, save: commit, closeSheet, setTab } = useApp();
   const p = usePalette();
   const { toast, confirm } = useFeedback();
   const existing = vehicleId ? state.vehicles.find((v) => v.id === vehicleId) : undefined;
@@ -70,6 +71,7 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
       state.services.some((s) => s.vehicleId === existing.id && s.cost !== undefined) ||
       state.expenses.some((e) => e.vehicleId === existing.id));
   const [submitted, setSubmitted] = useState(false);
+  const dirty = useDirty({ name, make, model, year, fuelType, distanceUnit, volumeUnit, economyUnit, currency });
 
   const yearNumber = year.trim() === "" ? undefined : Number(year);
   const errors = {
@@ -78,8 +80,14 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
     currency: /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? null : t("error.currency"),
   };
   const valid = !errors.name && !errors.year && !errors.currency;
+  const shown = {
+    name: submitted ? errors.name : null,
+    year: errors.year && (submitted || year.length === 4) ? errors.year : null,
+    currency: submitted ? errors.currency : null,
+  };
+  const errorShown = !!(shown.name || shown.year || shown.currency);
 
-  function save() {
+  async function save() {
     setSubmitted(true);
     if (!valid) return;
     const draft = {
@@ -93,31 +101,38 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
       ...(model.trim() ? { model: model.trim() } : {}),
       ...(yearNumber !== undefined ? { year: yearNumber } : {}),
     };
+    let saved: boolean;
     if (existing) {
       const { make: _m, model: _mo, year: _y, ...base } = existing;
-      garage.update((s) => updateVehicle(s, { ...base, ...draft }));
+      saved = await commit((s) => updateVehicle(s, { ...base, ...draft }));
     } else {
-      garage.update((s) => addVehicle(s, draft, newId, today));
+      saved = await commit((s) => addVehicle(s, draft, newId, today));
     }
+    if (!saved) return;
     closeSheet();
     toast(t("vehicle.saved"));
   }
 
   async function remove() {
     if (!existing) return;
+    const mine = (r: { vehicleId: string }) => r.vehicleId === existing.id;
+    const count = state.fuel.filter(mine).length + state.services.filter(mine).length + state.expenses.filter(mine).length + state.reminders.filter(mine).length;
     const ok = await confirm({
       title: t("vehicle.deleteTitle", { name: existing.name }),
-      body: t("vehicle.deleteBody"),
+      body: t("vehicle.deleteBody", { count }),
       confirmLabel: t("common.delete"),
       cancelLabel: t("common.cancel"),
       destructive: true,
     });
     if (!ok) return;
     closeSheet();
-    garage.update((s) => deleteVehicle(s, existing.id));
+    if (!(await commit((s) => deleteVehicle(s, existing.id)))) return;
+    // With no vehicle left, Settings has nothing to show: go back to the first-run screen.
+    if (!state.vehicles.some((v) => v.id !== existing.id && !v.archived)) setTab("garage");
     toast(t("vehicle.deleted"));
   }
 
+  const submit = useSubmitOnce(save);
   const currencies = COMMON_CURRENCIES.includes(currency) ? COMMON_CURRENCIES : [currency, ...COMMON_CURRENCIES];
 
   return (
@@ -127,10 +142,11 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
       title={existing ? t("vehicle.editTitle") : t("vehicle.title")}
       onClose={closeSheet}
       closeLabel={t("common.close")}
+      dirty={dirty}
       footer={
         <>
           {existing ? <Button variant="danger" label={t("common.delete")} onPress={() => void remove()} testID="vehicle-delete" /> : null}
-          <Button label={t("common.save")} onPress={save} disabled={submitted && !valid} style={styles.flex} testID="vehicle-save" />
+          <Button label={t("common.save")} onPress={submit} disabled={errorShown} style={styles.flex} testID="vehicle-save" />
         </>
       }
     >
@@ -139,17 +155,17 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
         value={name}
         onChangeText={setName}
         placeholder={t("vehicle.namePlaceholder")}
-        error={submitted ? errors.name : null}
+        error={shown.name}
         maxLength={40}
         autoCapitalize="words"
         testID="vehicle-name"
         autoFocus={!existing}
       />
       <View style={styles.row}>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField label={`${t("vehicle.make")} (${t("common.optional")})`} value={make} onChangeText={setMake} maxLength={40} autoCapitalize="words" testID="vehicle-make" />
         </View>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField label={`${t("vehicle.model")} (${t("common.optional")})`} value={model} onChangeText={setModel} maxLength={40} autoCapitalize="words" testID="vehicle-model" />
         </View>
       </View>
@@ -159,7 +175,7 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
         onChangeText={setYear}
         keyboardType="number-pad"
         maxLength={4}
-        error={errors.year && (submitted || year.length === 4) ? errors.year : null}
+        error={shown.year}
         testID="vehicle-year"
       />
       <ChoiceGroup label={t("vehicle.fuelType")} options={FUEL_TYPES} value={fuelType} onChange={setFuelType} labelOf={(v) => t(`fuelType.${v}`)} testID="vehicle-fuel" />
@@ -197,7 +213,7 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
           maxLength={3}
           autoCapitalize="characters"
           hint={relabelsAmounts ? t("vehicle.currencyNotConverted") : t("vehicle.currencyHint")}
-          error={submitted ? errors.currency : null}
+          error={shown.currency}
           testID="vehicle-currency"
         />
       </View>
@@ -207,5 +223,6 @@ export function VehicleSheet({ vehicleId }: { vehicleId?: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  row: { flexDirection: "row", gap: SPACE.sm },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  pair: { flexGrow: 1, flexBasis: 140, minWidth: 0 },
 });

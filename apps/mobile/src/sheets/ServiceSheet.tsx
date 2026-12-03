@@ -20,13 +20,13 @@ import { distanceLabel, serviceTypeLabel } from "../state/format";
 import { newId } from "../state/useGarage";
 import { SPACE, TYPE, usePalette } from "../theme/tokens";
 import { numberText } from "./FillUpSheet";
-import { useDateFieldProps, useDeleteEntry } from "./shared";
+import { useDateFieldProps, useDeleteEntry, useDirty } from "./shared";
 
 /** Service types already offered a reminder in this session, so the prompt shows once. */
 const promptedThisSession = new Set<string>();
 
 export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: string; presetTypeId?: string; vehicle: Vehicle }) {
-  const { state, t, fmt, today, garage, closeSheet, afterSave, openSheet } = useApp();
+  const { state, t, fmt, today, save: commit, closeSheet, afterSave, openSheet } = useApp();
   const p = usePalette();
   const { confirm, toast } = useFeedback();
   const existing = entryId ? state.services.find((s) => s.id === entryId) : undefined;
@@ -41,10 +41,11 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
   const saving = useRef(false);
   const dateProps = useDateFieldProps();
   const remove = useDeleteEntry();
+  const dirty = useDirty({ dateIso, odometer, types, title, cost, shop, note });
 
   const dist = distanceLabel(vehicle.distanceUnit, t);
-  const odo = parseUserNumber(odometer);
-  const amount = parseUserNumber(cost);
+  const odo = parseUserNumber(odometer, fmt.decimalMark);
+  const amount = parseUserNumber(cost, fmt.decimalMark);
   const prev = previousOdometer(state, vehicle.id, dateIso, entryId);
   const next = nextOdometer(state, vehicle.id, dateIso, entryId);
   let odoError = validateOptionalNumber(odo);
@@ -71,7 +72,11 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
       ...(shop.trim() ? { shop: shop.trim() } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
-    garage.update((s) => upsertService(s, entry));
+    const saved = await commit((s) => upsertService(s, entry));
+    if (!saved) {
+      saving.current = false;
+      return;
+    }
 
     const withoutRule = types.find(
       (id) => id !== "other" && !promptedThisSession.has(id) && !state.reminders.some((r) => r.vehicleId === vehicle.id && r.serviceTypeId === id),
@@ -111,20 +116,11 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
       title={existing ? t("service.editTitle") : t("service.title")}
       onClose={closeSheet}
       closeLabel={t("common.close")}
+      dirty={dirty}
       footer={
         <>
           {existing ? (
-            <Button
-              variant="danger"
-              label={t("common.delete")}
-              onPress={() =>
-                void remove(() => {
-                  garage.update((s) => deleteEntry(s, "service", existing.id));
-                  toast(t("common.deleted"));
-                })
-              }
-              testID="service-delete"
-            />
+            <Button variant="danger" label={t("common.delete")} onPress={() => void remove((s) => deleteEntry(s, "service", existing.id))} testID="service-delete" />
           ) : null}
           <Button label={t("common.save")} onPress={() => void save()} disabled={!valid && (submitted || odoMessage !== null || costMessage !== null)} style={styles.flex} testID="service-save" />
         </>
@@ -146,7 +142,7 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
         <Text style={[TYPE.label, { color: p.text }]}>{t("service.work")}</Text>
         <ChipRow wrap>
           {SERVICE_TYPE_IDS.map((id) => (
-            <Chip key={id} label={serviceTypeLabel(id, t)} selected={types.includes(id)} onPress={() => toggle(id)} testID={`service-type-${id}`} />
+            <Chip key={id} multi label={serviceTypeLabel(id, t)} selected={types.includes(id)} onPress={() => toggle(id)} testID={`service-type-${id}`} />
           ))}
         </ChipRow>
         {submitted && typeError ? (
@@ -157,7 +153,7 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
       </View>
       <TextField label={`${t("service.description")} (${t("common.optional")})`} value={title} onChangeText={setTitle} maxLength={120} testID="service-title" />
       <View style={styles.row}>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField
             label={`${t("service.cost")} (${t("common.optional")})`}
             value={cost}
@@ -168,7 +164,7 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
             testID="service-cost"
           />
         </View>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField label={`${t("service.shop")} (${t("common.optional")})`} value={shop} onChangeText={setShop} maxLength={80} testID="service-shop" />
         </View>
       </View>
@@ -180,4 +176,5 @@ export function ServiceSheet({ entryId, presetTypeId, vehicle }: { entryId?: str
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: "row", gap: SPACE.sm, flexWrap: "wrap" },
+  pair: { flexGrow: 1, flexBasis: 140, minWidth: 0 },
 });

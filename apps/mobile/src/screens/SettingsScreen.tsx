@@ -3,6 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import {
   buildServiceReportHtml,
+  createEmptyGarage,
   exportCsvFiles,
   parseGarageBackup,
   serializeGarageBackup,
@@ -29,7 +30,7 @@ function fileSlug(text: string): string {
 
 export function SettingsScreen() {
   const app = useApp();
-  const { state, vehicle, t, fmt, today, garage, platform, openSheet } = app;
+  const { state, vehicle, t, fmt, today, save, platform, openSheet } = app;
   const { toast, confirm } = useFeedback();
   const p = usePalette();
   const [csvOpen, setCsvOpen] = useState(false);
@@ -56,10 +57,7 @@ export function SettingsScreen() {
       // The file records its own date, so restoring it shows when the backup was made.
       const json = serializeGarageBackup({ ...state, settings: { ...state.settings, lastManualBackupIso: today } }, Date.now());
       const shared = await shareTextFile(`odomark-backup-${today}.json`, json, "application/json", t("settings.backup"));
-      if (shared) {
-        garage.update((s) => ({ ...s, settings: { ...s.settings, lastManualBackupIso: today } }));
-        toast(t("settings.backupSaved"));
-      }
+      if (shared && (await save((s) => ({ ...s, settings: { ...s.settings, lastManualBackupIso: today } })))) toast(t("settings.backupSaved"));
     });
 
   const restore = () =>
@@ -80,8 +78,7 @@ export function SettingsScreen() {
         destructive: true,
       });
       if (!ok) return;
-      garage.replace(parsed.state);
-      toast(t("settings.restored"));
+      if (await save(() => parsed.state)) toast(t("settings.restored"));
     });
 
   const exportOne = (file: ExportFile) =>
@@ -135,9 +132,9 @@ export function SettingsScreen() {
       if (!ok) return;
       await cancelAllReminderNotifications();
       await platform.clearAllLocalData();
-      garage.startFresh();
+      const saved = await save(() => createEmptyGarage());
       app.setTab("garage");
-      toast(t("settings.deleted"));
+      if (saved) toast(t("settings.deleted"));
     });
 
   const csvFiles = exportCsvFiles(state);

@@ -21,14 +21,17 @@ import { useApp } from "../state/AppContext";
 import { distanceLabel, economyLabel, volumeLabel, type Formatter } from "../state/format";
 import { newId } from "../state/useGarage";
 import { SPACE, TYPE, usePalette } from "../theme/tokens";
-import { useDateFieldProps, useDeleteEntry } from "./shared";
+import { useDateFieldProps, useDeleteEntry, useDirty, useSubmitOnce } from "./shared";
+
+/** More distance than any tank covers between two fill-ups, in the vehicle's own unit. */
+const BIG_JUMP = 5000;
 
 export function numberText(value: number | undefined, fmt: Formatter): string {
   return value === undefined ? "" : String(value).replace(".", fmt.decimalMark);
 }
 
 export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: Vehicle }) {
-  const { state, t, fmt, today, garage, closeSheet, afterSave } = useApp();
+  const { state, t, fmt, today, save: commit, closeSheet, afterSave } = useApp();
   const p = usePalette();
   const existing = entryId ? state.fuel.find((f) => f.id === entryId) : undefined;
   const [dateIso, setDateIso] = useState(existing?.dateIso ?? today);
@@ -42,16 +45,27 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
   const [submitted, setSubmitted] = useState(false);
   const dateProps = useDateFieldProps();
   const remove = useDeleteEntry();
-  const { toast } = useFeedback();
+  const { confirm } = useFeedback();
+  const dirty = useDirty({ dateIso, odometer, volume, total, price, isFull, missed, note });
 
   const prev = previousOdometer(state, vehicle.id, dateIso, entryId);
   const next = nextOdometer(state, vehicle.id, dateIso, entryId);
-  const draft = { odometer: parseUserNumber(odometer), volume: parseUserNumber(volume), totalCost: parseUserNumber(total), unitPrice: parseUserNumber(price) };
+  // Grouping marks are read only where large numbers are normal: 45.000 km, but 1.799 per litre.
+  const mark = fmt.decimalMark;
+  const draft = {
+    odometer: parseUserNumber(odometer, mark),
+    volume: parseUserNumber(volume, mark, false),
+    totalCost: parseUserNumber(total, mark),
+    unitPrice: parseUserNumber(price, mark, false),
+  };
   const errors = validateFillUp(draft, prev, next);
   const amounts = resolveFuelAmounts(draft);
   const valid = Object.keys(errors).length === 0;
   const dist = distanceLabel(vehicle.distanceUnit, t);
   const vol = volumeLabel(vehicle.volumeUnit, t);
+  // Far more than one tank can cover: most likely a typo, so it is pointed out before saving.
+  const jump = draft.odometer !== undefined && prev !== null && !errors.odometer ? draft.odometer - prev : 0;
+  const jumpWarning = jump > BIG_JUMP ? t("fuel.bigJump", { value: `${fmt.number(jump)} ${dist}` }) : null;
 
   const shownError = (key: keyof typeof errors, typed: string) => {
     const error = errors[key];
@@ -77,15 +91,24 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
     return null;
   }, [draft.volume, draft.totalCost, draft.unitPrice, amounts.volume, amounts.totalCost, amounts.unitPrice, fmt, t, vol, vehicle.currency]);
 
-  function save() {
+  async function save() {
     setSubmitted(true);
     if (!valid || draft.odometer === undefined || amounts.volume === undefined) return;
+    await saveValid(draft.odometer, amounts.volume);
+  }
+  const submit = useSubmitOnce(save);
+
+  async function saveValid(odometerValue: number, volumeValue: number) {
+    if (jumpWarning) {
+      const sure = await confirm({ title: t("fuel.bigJumpTitle"), body: jumpWarning, confirmLabel: t("common.save"), cancelLabel: t("common.cancel") });
+      if (!sure) return;
+    }
     const entry: FuelEntry = {
       id: existing?.id ?? newId(),
       vehicleId: vehicle.id,
       dateIso,
-      odometer: draft.odometer,
-      volume: amounts.volume,
+      odometer: odometerValue,
+      volume: volumeValue,
       isFull,
       missedBefore: missed,
       ...(amounts.totalCost !== undefined ? { totalCost: amounts.totalCost } : {}),
@@ -93,7 +116,7 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
       ...(note.trim() ? { note: note.trim() } : {}),
     };
     const next = upsertFuel(state, entry);
-    garage.update(() => next);
+    if (!(await commit(() => next))) return;
     const segment = computeSegments(next.fuel.filter((f) => f.vehicleId === vehicle.id), vehicle).find((s) => s.endEntryId === entry.id);
     if (segment) {
       const value = segmentEconomy(segment, vehicle);
@@ -110,22 +133,13 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
       title={existing ? t("fuel.editTitle") : t("fuel.title")}
       onClose={closeSheet}
       closeLabel={t("common.close")}
+      dirty={dirty}
       footer={
         <>
           {existing ? (
-            <Button
-              variant="danger"
-              label={t("common.delete")}
-              onPress={() =>
-                void remove(() => {
-                  garage.update((s) => deleteEntry(s, "fuel", existing.id));
-                  toast(t("common.deleted"));
-                })
-              }
-              testID="fill-up-delete"
-            />
+            <Button variant="danger" label={t("common.delete")} onPress={() => void remove((s) => deleteEntry(s, "fuel", existing.id))} testID="fill-up-delete" />
           ) : null}
-          <Button label={t("common.save")} onPress={save} disabled={!valid && (submitted || errorShown)} style={styles.flex} testID="fill-up-save" />
+          <Button label={t("common.save")} onPress={submit} disabled={!valid && (submitted || errorShown)} style={styles.flex} testID="fill-up-save" />
         </>
       }
     >
@@ -138,16 +152,17 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
         keyboardType="decimal-pad"
         suffix={dist}
         error={shownError("odometer", odometer)}
+        warning={jumpWarning}
         hint={prev !== null ? t("fuel.previous", { value: `${fmt.number(prev)} ${dist}` }) : null}
         testID="fill-up-odometer"
         autoFocus={!existing}
       />
       <Text style={[TYPE.caption, { color: p.textMuted }]}>{t("fuel.amountsHint")}</Text>
       <View style={styles.row}>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField label={t("fuel.volume")} value={volume} onChangeText={setVolume} keyboardType="decimal-pad" suffix={vol} error={shownError("volume", volume)} testID="fill-up-volume" />
         </View>
-        <View style={styles.flex}>
+        <View style={styles.pair}>
           <TextField
             label={t("fuel.totalCost")}
             value={total}
@@ -178,5 +193,7 @@ export function FillUpSheet({ entryId, vehicle }: { entryId?: string; vehicle: V
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  row: { flexDirection: "row", gap: SPACE.sm },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  // Two fields side by side when each gets about 140 wide, stacked on narrow screens or large text.
+  pair: { flexGrow: 1, flexBasis: 140, minWidth: 0 },
 });

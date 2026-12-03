@@ -89,7 +89,12 @@ export function usePlatformBootstrap(options: {
       } catch {
         guard.current = new AdFrequencyGuard(createInitialAdFrequencyState(now));
       }
-      await storage.setString(GUARD_KEY, JSON.stringify(guard.current.getState()));
+      try {
+        // A full disk must not keep the app from opening; the guard state is only a cap on ads.
+        await storage.setString(GUARD_KEY, JSON.stringify(guard.current.getState()));
+      } catch (error: unknown) {
+        console.warn("Odomark: saving the ad state failed", error);
+      }
       try {
         await onHydrate.current(storage);
       } finally {
@@ -102,7 +107,12 @@ export function usePlatformBootstrap(options: {
   }, [storage]);
 
   const persist = useCallback(async () => {
-    if (guard.current) await storage.setString(GUARD_KEY, JSON.stringify(guard.current.getState()));
+    if (!guard.current) return;
+    try {
+      await storage.setString(GUARD_KEY, JSON.stringify(guard.current.getState()));
+    } catch (error: unknown) {
+      console.warn("Odomark: saving the ad state failed", error);
+    }
   }, [storage]);
 
   const recordCoreTaskCompleted = useCallback(

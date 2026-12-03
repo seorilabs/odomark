@@ -24,7 +24,12 @@ export function StatsScreen() {
       state.fuel.filter((f) => f.vehicleId === vehicle.id),
       vehicle,
     ).filter((s) => !fromIso || s.endDateIso >= fromIso);
-    const points = segments.map((s) => ({ label: fmt.shortDate(s.endDateIso), value: segmentEconomy(s, vehicle), dateIso: s.endDateIso }));
+    // Across years, the first and last labels and the first point of each new year carry the year.
+    const years = new Set(segments.map((s) => s.endDateIso.slice(0, 4))).size > 1;
+    const points = segments.map((s, i) => {
+      const newYear = i === 0 || i === segments.length - 1 || s.endDateIso.slice(0, 4) !== segments[i - 1]!.endDateIso.slice(0, 4);
+      return { label: years && newYear ? fmt.shortDateYear(s.endDateIso) : fmt.shortDate(s.endDateIso), value: segmentEconomy(s, vehicle), dateIso: s.endDateIso };
+    });
     const total = segments.reduce((acc, s) => ({ distanceKm: acc.distanceKm + s.distanceKm, liters: acc.liters + s.liters }), { distanceKm: 0, liters: 0 });
     const months = monthlyCosts(state, vehicle.id, range);
     return {

@@ -1,6 +1,7 @@
-import React, { type ReactNode } from "react";
+import React, { type ComponentRef, type ReactNode, type Ref } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { MIN_TOUCH, RADIUS, SPACE, TABULAR, TYPE, usePalette } from "../theme/tokens";
+import { spaceToPress } from "./a11y";
 import { Icon, type IconName } from "./Icon";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -16,7 +17,9 @@ export function Button({
   style,
   compact,
   iconOnly,
+  ref,
 }: {
+  ref?: Ref<ComponentRef<typeof View>>;
   label: string;
   onPress: () => void;
   variant?: ButtonVariant;
@@ -35,6 +38,7 @@ export function Button({
   const border = variant === "secondary" ? p.line : variant === "danger" ? p.danger : "transparent";
   return (
     <Pressable
+      ref={ref}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -81,22 +85,29 @@ export function Chip({
   onPress,
   testID,
   tone,
+  multi,
+  action,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   testID?: string;
   tone?: string;
+  /** Several chips of the group can be on at once (a checkbox rather than a radio). */
+  multi?: boolean;
+  /** The chip does something instead of choosing a value, such as "+ Add vehicle". */
+  action?: boolean;
 }) {
   const p = usePalette();
   const accent = tone ?? p.brand;
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+      accessibilityRole={action ? "button" : multi ? "checkbox" : "radio"}
+      aria-checked={action ? undefined : selected}
       accessibilityLabel={label}
       onPress={onPress}
+      {...(action ? {} : spaceToPress(onPress))}
       style={({ pressed }) => [
         styles.chip,
         { borderColor: selected ? accent : p.line, backgroundColor: selected ? p.brandSoft : p.surface, opacity: pressed ? 0.8 : 1 },
@@ -131,9 +142,10 @@ export function Segmented<T extends string | number>({
             key={String(o.key)}
             testID={`${testID}-${o.key}`}
             accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
+            aria-checked={selected}
             accessibilityLabel={o.label}
             onPress={() => onChange(o.key)}
+            {...spaceToPress(() => onChange(o.key))}
             style={[styles.segment, selected ? { backgroundColor: p.surface, borderColor: p.brand } : { borderColor: "transparent" }]}
           >
             <Text numberOfLines={2} style={[TYPE.label, { color: selected ? p.brand : p.textMuted, textAlign: "center" }]}>
@@ -282,7 +294,7 @@ const styles = StyleSheet.create({
   },
   buttonCompact: { minHeight: MIN_TOUCH, paddingHorizontal: SPACE.md },
   iconButton: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: "center", justifyContent: "center" },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: RADIUS.pill, borderWidth: 1, justifyContent: "center" },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: RADIUS.pill, borderWidth: 1, justifyContent: "center" },
   chipRow: { flexDirection: "row", gap: SPACE.sm, paddingVertical: 4 },
   wrap: { flexWrap: "wrap" },
   card: { borderRadius: RADIUS.lg, borderWidth: 1, padding: SPACE.lg, gap: SPACE.sm },

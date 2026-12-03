@@ -10,6 +10,11 @@ import { SPACE, TYPE, usePalette } from "../theme/tokens";
 
 type Filter = "all" | EntryKind;
 
+/** A no-break space keeps "54,560" and "km" on the same line when the row wraps. */
+function withUnit(value: string, unit: string): string {
+  return `${value}\u00a0${unit}`;
+}
+
 function describe(item: TimelineItem, vehicle: Vehicle, t: Translate, fmt: Formatter): { title: string; subtitle: string; value?: string } {
   const dist = distanceLabel(vehicle.distanceUnit, t);
   const date = fmt.date(item.entry.dateIso);
@@ -18,7 +23,7 @@ function describe(item: TimelineItem, vehicle: Vehicle, t: Translate, fmt: Forma
     const flags = [!e.isFull ? t("history.partial") : null, e.missedBefore ? t("history.missed") : null].filter(Boolean).join(" · ");
     return {
       title: flags ? `${t("history.fillUp")} · ${flags}` : t("history.fillUp"),
-      subtitle: `${date} · ${fmt.number(e.odometer)} ${dist} · ${fmt.number(e.volume, 2)} ${volumeLabel(vehicle.volumeUnit, t)}`,
+      subtitle: `${date} · ${withUnit(fmt.number(e.odometer), dist)} · ${withUnit(fmt.number(e.volume, 2), volumeLabel(vehicle.volumeUnit, t))}`,
       ...(e.totalCost !== undefined ? { value: fmt.money(e.totalCost, vehicle.currency) } : {}),
     };
   }
@@ -28,7 +33,7 @@ function describe(item: TimelineItem, vehicle: Vehicle, t: Translate, fmt: Forma
     const title = work.length > 0 ? work.join(", ") : (e.title ?? serviceTypeLabel("other", t));
     return {
       title,
-      subtitle: [date, e.odometer !== undefined ? `${fmt.number(e.odometer)} ${dist}` : null, e.shop ?? null].filter(Boolean).join(" · "),
+      subtitle: [date, e.odometer !== undefined ? withUnit(fmt.number(e.odometer), dist) : null, e.shop ?? null].filter(Boolean).join(" · "),
       ...(e.cost !== undefined ? { value: fmt.money(e.cost, vehicle.currency) } : {}),
     };
   }

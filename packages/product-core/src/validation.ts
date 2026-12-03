@@ -80,20 +80,47 @@ export function validateOptionalNumber(value: number | undefined): FieldError | 
   return null;
 }
 
-/** Parse a user-typed number, accepting both "." and "," as the decimal separator. */
-export function parseUserNumber(text: string): number | undefined {
-  const trimmed = text.trim().replace(/\s/g, "");
+/**
+ * Parse a user-typed number in the user's locale. The locale's grouping mark before exactly three
+ * digits groups thousands (45.000 in German, 45,000 in English); otherwise either mark is read as
+ * the decimal, so 45.5 still works in German. Turn `grouping` off for small values such as a price
+ * per litre, where 1.799 always means a decimal. Returns NaN for malformed input.
+ */
+export function parseUserNumber(text: string, decimalMark: "." | "," = ".", grouping = true): number | undefined {
+  const trimmed = text.trim().replace(/[\s  ']/g, "");
   if (trimmed === "") return undefined;
-  const lastComma = trimmed.lastIndexOf(",");
-  const lastDot = trimmed.lastIndexOf(".");
-  let normalised = trimmed;
-  if (lastComma > lastDot) {
-    normalised = trimmed.replace(/\./g, "").replace(",", ".");
-  } else if (lastDot > lastComma && lastComma !== -1) {
-    normalised = trimmed.replace(/,/g, "");
+  const negative = trimmed.startsWith("-");
+  const body = negative ? trimmed.slice(1) : trimmed;
+  if (!/^[\d.,]+$/.test(body) || !/\d/.test(body)) return Number.NaN;
+  const count = (mark: string) => body.split(mark).length - 1;
+  const grouped = (digits: string, mark: string) => new RegExp(`^[1-9]\\d{0,2}(\\${mark}\\d{3})*$`).test(digits);
+  let whole = body;
+  let fraction = "";
+  const dots = count(".");
+  const commas = count(",");
+  if (dots > 0 && commas > 0) {
+    // Both marks: the last one is the decimal mark and the other groups thousands.
+    const decimal = body.lastIndexOf(".") > body.lastIndexOf(",") ? "." : ",";
+    const group = decimal === "." ? "," : ".";
+    if (count(decimal) > 1) return Number.NaN;
+    [whole = "", fraction = ""] = body.split(decimal);
+    if (!grouped(whole, group)) return Number.NaN;
+    whole = whole.split(group).join("");
+  } else if (dots + commas > 0) {
+    const mark = dots > 0 ? "." : ",";
+    const parts = body.split(mark);
+    if (parts.length > 2) {
+      // A repeated mark can only group thousands: 1.234.567.
+      if (!grouping || !grouped(body, mark)) return Number.NaN;
+      whole = parts.join("");
+    } else if (grouping && mark !== decimalMark && grouped(body, mark)) {
+      // The locale's grouping mark before exactly three digits: 45.000 in German, 45,000 in English.
+      whole = parts.join("");
+    } else {
+      [whole = "", fraction = ""] = parts;
+    }
   }
-  if (!/^-?\d*\.?\d+$|^-?\d+\.?$/.test(normalised)) {
-    return Number.NaN;
-  }
+  const normalised = `${negative ? "-" : ""}${whole === "" ? "0" : whole}${fraction === "" ? "" : `.${fraction}`}`;
+  if (!/^-?\d+(\.\d+)?$/.test(normalised)) return Number.NaN;
   return Number(normalised);
 }

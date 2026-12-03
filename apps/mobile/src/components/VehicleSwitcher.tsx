@@ -7,15 +7,15 @@ import { Chip } from "./ui";
 
 /** Horizontal vehicle chips with an add chip at the end. Hidden when there is only one vehicle and no add action. */
 export function VehicleSwitcher({ showAdd = true }: { showAdd?: boolean }) {
-  const { state, vehicle, garage, openSheet, t } = useApp();
+  const { state, vehicle, save, openSheet, t } = useApp();
   const vehicles = state.vehicles.filter((v) => !v.archived);
   if (vehicles.length <= 1 && !showAdd) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.row} accessibilityRole="tablist">
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.row} accessibilityRole="radiogroup">
       {vehicles.map((v) => (
-        <Chip key={v.id} testID={`vehicle-chip-${v.id}`} label={v.name} selected={v.id === vehicle?.id} onPress={() => garage.update((s) => selectVehicle(s, v.id))} />
+        <Chip key={v.id} testID={`vehicle-chip-${v.id}`} label={v.name} selected={v.id === vehicle?.id} onPress={() => void save((s) => selectVehicle(s, v.id))} />
       ))}
-      {showAdd ? <Chip testID="vehicle-add" label={`+ ${t("garage.addVehicle")}`} selected={false} onPress={() => openSheet({ kind: "vehicle" })} /> : null}
+      {showAdd ? <Chip action testID="vehicle-add" label={`+ ${t("garage.addVehicle")}`} selected={false} onPress={() => openSheet({ kind: "vehicle" })} /> : null}
     </ScrollView>
   );
 }

@@ -106,6 +106,29 @@ describe("storage and backup", () => {
     expect(parseGarageBackup("nope")).toMatchObject({ ok: false });
   });
 
+  it("rejects records that are not the right shape instead of loading them", () => {
+    const json = serializeGarageBackup(state, 1_765_000_000_000);
+    const edit = (change: (payload: Record<string, unknown[]>) => void) => {
+      const envelope = JSON.parse(json) as { payload: Record<string, unknown[]> };
+      change(envelope.payload);
+      return JSON.stringify(envelope);
+    };
+    expect(parseGarageBackup(edit((p) => (p.vehicles![0] = null)))).toEqual({ ok: false, error: "corrupt" });
+    expect(parseGarageBackup(edit((p) => ((p.fuel![0] as Record<string, unknown>).odometer = "1000")))).toEqual({ ok: false, error: "corrupt" });
+    expect(parseGarageBackup(edit((p) => ((p.services![0] as Record<string, unknown>).serviceTypeIds = "engine_oil")))).toEqual({ ok: false, error: "corrupt" });
+    expect(parseGarageBackup(edit((p) => ((p.vehicles![0] as Record<string, unknown>).distanceUnit = "furlong")))).toEqual({ ok: false, error: "corrupt" });
+    expect(parseGarageBackup(edit((p) => p.expenses!.push({ id: "x", vehicleId: "v1", dateIso: "2026-01-01", category: "insurance", amount: Number.NaN })))).toEqual({
+      ok: false,
+      error: "corrupt",
+    });
+    expect(deserializeGarage(JSON.stringify({ ...state, reminders: [{ id: "r", vehicleId: "v1" }] }))).toEqual({ ok: false, error: "corrupt" });
+  });
+
+  it("says a backup from a newer app version is newer, not foreign", () => {
+    const json = serializeGarageBackup(state, 1_765_000_000_000).replace('"schemaVersion": 1,', '"schemaVersion": 99,');
+    expect(parseGarageBackup(json)).toEqual({ ok: false, error: "unsupported_version" });
+  });
+
   it("exports three CSV files with quoted text", () => {
     const withNote = garageWith({ fuel: [fill(1000, 40, { note: 'said "hi", left', totalCost: 60 })] });
     const files = exportCsvFiles(withNote);

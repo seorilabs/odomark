@@ -26,6 +26,11 @@ export interface AppApi {
   /** The selected vehicle, or null before the first one is added. */
   vehicle: Vehicle | null;
   platform: PlatformBootstrap;
+  /**
+   * Apply and write a change. Resolves false only when the write failed and the person chose not
+   * to try again; the screen then shows the last saved state.
+   */
+  save: (change: (state: GarageState) => GarageState) => Promise<boolean>;
   openSheet: (request: SheetRequest) => void;
   closeSheet: () => void;
   /** Close the sheet, confirm with a toast, then let the ad guard decide on an interstitial. */

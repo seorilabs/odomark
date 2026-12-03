@@ -1,14 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Platform, ScrollView, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { APP_SLUG, parseGarageBackup, planReminderNotifications } from "@seorilabs/product-core";
+import { APP_SLUG, createEmptyGarage, parseGarageBackup, planReminderNotifications, type GarageState } from "@seorilabs/product-core";
 import { FeedbackProvider, useFeedback } from "./components/Feedback";
 import { Icon } from "./components/Icon";
 import { TabBar } from "./components/TabBar";
 import { Button } from "./components/ui";
 import { createTranslator, detectDeviceLocale } from "./i18n";
 import { pickTextFile } from "./platform/files";
+import { rememberFocus, restoreFocus } from "./platform/focus";
 import { getNotificationPermission, requestNotificationPermission, syncReminderNotifications } from "./platform/notifications";
 import { usePlatformBootstrap } from "./platform/runtime";
 import { GarageScreen } from "./screens/GarageScreen";
@@ -29,6 +30,8 @@ import { DARK, LIGHT, SPACE, ThemeContext, TYPE, usePalette } from "./theme/toke
 
 /** Pause between the save toast and the ad guard's interstitial decision. */
 const INTERSTITIAL_DELAY_MS = 700;
+/** After a sheet closes, a second tap of a quick double tap must not reach the screen below. */
+const CLOSE_SHIELD_MS = 350;
 
 export function App() {
   const scheme = useColorScheme();
@@ -51,9 +54,12 @@ function Root() {
   const fmt = useMemo(() => createFormatter(locale), [locale]);
   const garage = useGarage();
   const platform = usePlatformBootstrap({ appSlug: APP_SLUG, onHydrate: garage.hydrate });
-  const { toast } = useFeedback();
+  const { toast, confirm } = useFeedback();
   const [tab, setTab] = useState<TabKey>("garage");
   const [sheet, setSheet] = useState<SheetRequest | null>(null);
+  const [shield, setShield] = useState(false);
+  const opener = useRef<unknown>(null);
+  const sheetOpen = useRef(false);
   const today = todayIso();
   const { state } = garage;
 
@@ -62,7 +68,41 @@ function Root() {
     [state.vehicles, state.settings.selectedVehicleId],
   );
 
+  // If the shared bootstrap could not hand over storage (it skips that when its own first write
+  // fails), load the garage here so a full phone still shows the saved records.
+  useEffect(() => {
+    if (platform.ready && garage.status === "loading") {
+      void garage.hydrate(platform.storage).catch((error: unknown) => console.warn("Odomark: loading failed", error));
+    }
+  }, [platform.ready, platform.storage, garage.status, garage.hydrate]);
+
+  /** Write a change; when the phone refuses the write, say so and offer to try again. */
+  const save = useCallback(
+    async (change: (state: GarageState) => GarageState) => {
+      for (;;) {
+        if (await garage.update(change)) return true;
+        const retry = await confirm({ title: t("saveError.title"), body: t("saveError.body"), confirmLabel: t("saveError.retry"), cancelLabel: t("common.cancel") });
+        if (!retry) return false;
+      }
+    },
+    [garage.update, confirm, t],
+  );
+
+  const openSheet = useCallback((request: SheetRequest) => {
+    if (!sheetOpen.current) opener.current = rememberFocus();
+    sheetOpen.current = true;
+    setSheet(request);
+  }, []);
   const closeSheet = useCallback(() => setSheet(null), []);
+
+  useEffect(() => {
+    if (sheet !== null || !sheetOpen.current) return undefined;
+    sheetOpen.current = false;
+    restoreFocus(opener.current);
+    setShield(true);
+    const handle = setTimeout(() => setShield(false), CLOSE_SHIELD_MS);
+    return () => clearTimeout(handle);
+  }, [sheet]);
   const afterSave = useCallback(
     (message: string) => {
       setSheet(null);
@@ -104,8 +144,8 @@ function Root() {
   }, [sheet, tab]);
 
   const api: AppApi = useMemo(
-    () => ({ t, fmt, locale, today, garage, state, vehicle, platform, openSheet: setSheet, closeSheet, afterSave, setTab, ensureNotificationPermission }),
-    [t, fmt, locale, today, garage, state, vehicle, platform, closeSheet, afterSave, ensureNotificationPermission],
+    () => ({ t, fmt, locale, today, garage, state, vehicle, platform, save, openSheet, closeSheet, afterSave, setTab, ensureNotificationPermission }),
+    [t, fmt, locale, today, garage, state, vehicle, platform, save, openSheet, closeSheet, afterSave, ensureNotificationPermission],
   );
 
   if (!platform.ready) return <View style={{ flex: 1, backgroundColor: p.bg }} />;
@@ -126,6 +166,7 @@ function Root() {
         )}
       </SafeAreaView>
       <SheetHost request={sheet} />
+      {shield ? <View style={StyleSheet.absoluteFill} accessible={false} importantForAccessibility="no-hide-descendants" testID="close-shield" /> : null}
     </AppContext.Provider>
   );
 }
@@ -150,7 +191,7 @@ function SheetHost({ request }: { request: SheetRequest | null }) {
 }
 
 function CorruptScreen() {
-  const { t, garage } = useApp();
+  const { t, save } = useApp();
   const p = usePalette();
   const { confirm, toast } = useFeedback();
 
@@ -162,13 +203,12 @@ function CorruptScreen() {
       toast(parsed.error === "unsupported_version" ? t("settings.restoreNewer") : t("settings.restoreFailed"));
       return;
     }
-    garage.replace(parsed.state);
-    toast(t("settings.restored"));
+    if (await save(() => parsed.state)) toast(t("settings.restored"));
   }
 
   async function startOver() {
     const ok = await confirm({ title: t("corrupt.startOverTitle"), body: t("corrupt.startOverBody"), confirmLabel: t("corrupt.startOver"), cancelLabel: t("common.cancel"), destructive: true });
-    if (ok) garage.startFresh();
+    if (ok) await save(() => createEmptyGarage());
   }
 
   return (

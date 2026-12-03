@@ -103,5 +103,33 @@
     "koreaGameRating": "not-applicable-app (IARC 경유 대한민국 3+)",
     "appLevelTraderStatus": "예, 이 앱에 판매자 상태 적용(계정 상속, 서비스 약관 URL 없음, 2026-12-03 사용자 확인 후 콘솔 저장)"
   },
-  "appCategory": "자동차 (Auto & Vehicles), 2026-12-03 콘솔 저장"
+  "appCategory": "자동차 (Auto & Vehicles), 2026-12-03 콘솔 저장",
+  "assets": {
+    "playIcon": "play-store/assets/icon-512.png",
+    "featureGraphic": "play-store/assets/feature-graphic-1024x500.png",
+    "phoneScreenshots": [
+      "play-store/screenshots/phone/01-garage.png",
+      "play-store/screenshots/phone/02-log-fill-up.png",
+      "play-store/screenshots/phone/03-stats.png",
+      "play-store/screenshots/phone/04-history.png",
+      "play-store/screenshots/phone/05-import.png",
+      "play-store/screenshots/phone/06-settings.png"
+    ],
+    "sevenInchTabletScreenshots": [
+      "play-store/screenshots/tablet-7/01-garage.png",
+      "play-store/screenshots/tablet-7/02-log-fill-up.png",
+      "play-store/screenshots/tablet-7/03-stats.png",
+      "play-store/screenshots/tablet-7/04-history.png",
+      "play-store/screenshots/tablet-7/05-import.png",
+      "play-store/screenshots/tablet-7/06-settings.png"
+    ],
+    "tenInchTabletScreenshots": [
+      "play-store/screenshots/tablet-10/01-garage.png",
+      "play-store/screenshots/tablet-10/02-log-fill-up.png",
+      "play-store/screenshots/tablet-10/03-stats.png",
+      "play-store/screenshots/tablet-10/04-history.png",
+      "play-store/screenshots/tablet-10/05-import.png",
+      "play-store/screenshots/tablet-10/06-settings.png"
+    ]
+  }
 }

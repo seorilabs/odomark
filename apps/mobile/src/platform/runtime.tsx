@@ -14,6 +14,12 @@ const AD_UNIT_IDS: AdUnitIdInput = {
     rewarded: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID,
     appOpen: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_OPEN_ID,
   },
+  ios: {
+    banner: process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID,
+    interstitial: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID,
+    rewarded: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID,
+    appOpen: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_ID,
+  },
 };
 
 let suppressAppOpen: (() => void) | null = null;

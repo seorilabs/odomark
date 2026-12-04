@@ -8,10 +8,16 @@ const IOS_BUNDLE_ID = process.env.EXPO_PUBLIC_IOS_BUNDLE_ID || "com.seorilabs.od
 /** Racing green from the design tokens; the icon, adaptive icon and splash share it. */
 const BRAND = "#1E5B45";
 
+/**
+ * The release tag is the only version source. The release build passes it as APP_VERSION_NAME
+ * (Gradle step) or SEORI_RELEASE_VERSION (native prepare step); Settings shows this value.
+ */
+const APP_VERSION = process.env.APP_VERSION_NAME || process.env.SEORI_RELEASE_VERSION || "0.1.0";
+
 const config: ExpoConfig = {
   name: APP_NAME,
   slug: APP_SLUG,
-  version: "0.1.0",
+  version: APP_VERSION,
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",

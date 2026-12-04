@@ -922,8 +922,7 @@
       }
     ],
     "settings": {
-      "selectedVehicleId": "demo-daily",
-      "lastManualBackupIso": "2026-11-21"
+      "selectedVehicleId": "demo-daily"
     }
   }
 }

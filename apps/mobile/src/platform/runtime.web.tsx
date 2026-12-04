@@ -55,6 +55,9 @@ function record(event: Omit<AdEvent, "atMs">): void {
   window.__odomarkAds = [...(window.__odomarkAds ?? []), { ...event, atMs: Date.now() }];
 }
 
+/** Web has no app-open ads, so there is nothing to suppress around system UI. */
+export function beforeSystemUi(): void {}
+
 export interface PlatformBootstrap {
   ready: boolean;
   consent: AdConsentState;

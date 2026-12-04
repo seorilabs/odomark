@@ -90,7 +90,6 @@ function toGarageState(value: unknown): GarageLoadResult {
       reminders,
       settings: {
         selectedVehicleId: typeof settings.selectedVehicleId === "string" ? settings.selectedVehicleId : null,
-        lastManualBackupIso: typeof settings.lastManualBackupIso === "string" ? settings.lastManualBackupIso : null,
       },
     },
   };

@@ -14,14 +14,14 @@ importers:
         specifier: ~58.0.17
         version: 58.0.17(@expo/log-box@58.0.15)(expo@58.1.0)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       '@seorilabs/app-core':
-        specifier: ^0.1.2
-        version: 0.1.2
+        specifier: ^0.1.4
+        version: 0.1.4
       '@seorilabs/app-mobile-kit':
-        specifier: ^0.1.2
-        version: 0.1.2(expo-file-system@58.0.15(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(expo-localization@58.0.5(expo@58.1.0)(react@19.3.0))(expo-sharing@58.0.24(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-splash-screen@58.0.15(expo@58.1.0)(typescript@6.0.3))(expo-sqlite@58.0.18(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-store-review@58.0.3(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(react-native-google-mobile-ads@17.4.0(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+        specifier: ^0.1.4
+        version: 0.1.4(expo-file-system@58.0.15(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(expo-localization@58.0.5(expo@58.1.0)(react@19.3.0))(expo-sharing@58.0.24(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-splash-screen@58.0.15(expo@58.1.0)(typescript@6.0.3))(expo-sqlite@58.0.18(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-store-review@58.0.3(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(react-native-google-mobile-ads@17.4.0(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       '@seorilabs/expo-release-plugin':
-        specifier: ^0.1.2
-        version: 0.1.2(@expo/config-plugins@58.0.14(typescript@6.0.3))
+        specifier: ^0.1.4
+        version: 0.1.4(@expo/config-plugins@58.0.14(typescript@6.0.3))
       '@seorilabs/product-core':
         specifier: workspace:*
         version: link:../../packages/product-core
@@ -102,8 +102,8 @@ importers:
   packages/product-core:
     dependencies:
       '@seorilabs/app-core':
-        specifier: ^0.1.2
-        version: 0.1.2
+        specifier: ^0.1.4
+        version: 0.1.4
     devDependencies:
       typescript:
         specifier: ~6.0.3
@@ -934,11 +934,11 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@seorilabs/app-core@0.1.2':
-    resolution: {integrity: sha512-YWtCrVGOuVhe5epk7uFVBbp54ul5us/e9ZLfks/aV91QIQu0P3vFWg9BWbcpytu3qxnlHpU8l4z/9ltr+XaZcQ==}
+  '@seorilabs/app-core@0.1.4':
+    resolution: {integrity: sha512-S0AjtWLEd02VosJZ0S+BemB5lCEYLRYoYSOVe3Lat+YoFm7vm7O6vU7SHKZ2MxWR12r3Vx+QBKCfBVm/KLmrbQ==}
 
-  '@seorilabs/app-mobile-kit@0.1.2':
-    resolution: {integrity: sha512-BAsPltUf4D09/F/LmjDi9Dw8egTloIflOR0/akz5zG8WJ/9LfYIzbJQijSCLrXBSfHjKmiUHfSvfM4hZGQTkyw==}
+  '@seorilabs/app-mobile-kit@0.1.4':
+    resolution: {integrity: sha512-4JzlR5eelO43dU+XcDtPh5n7BgeIldY56+H2YIA7/gSyyY0rNvt+CcO/83OmKotxMa/BicVydW3AOsAfsE4QlQ==}
     peerDependencies:
       expo-file-system: '>=50.0.0'
       expo-localization: '>=15.0.0'
@@ -950,8 +950,8 @@ packages:
       react-native: '>=0.76.0'
       react-native-google-mobile-ads: '>=14.0.0'
 
-  '@seorilabs/expo-release-plugin@0.1.2':
-    resolution: {integrity: sha512-VVPQilFHOerdkm6rL/ZJWsmyZgMItuPthxXC+Mfbavxk2yry2UA5suaI9A77YPPLwT5LGcJS3wMWfz+Jm5qoJA==}
+  '@seorilabs/expo-release-plugin@0.1.4':
+    resolution: {integrity: sha512-SlJOTXdxPdl4fQ6ym4M+BE3IWzjjc9Hs9bcNcvqVpoT6hg8RVUoqYNOoOA/x+ry9gscgd1sPvS23Wqrn3HYwuQ==}
     peerDependencies:
       '@expo/config-plugins': '>=50.0.0'
 
@@ -3780,11 +3780,11 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@seorilabs/app-core@0.1.2': {}
+  '@seorilabs/app-core@0.1.4': {}
 
-  '@seorilabs/app-mobile-kit@0.1.2(expo-file-system@58.0.15(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(expo-localization@58.0.5(expo@58.1.0)(react@19.3.0))(expo-sharing@58.0.24(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-splash-screen@58.0.15(expo@58.1.0)(typescript@6.0.3))(expo-sqlite@58.0.18(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-store-review@58.0.3(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(react-native-google-mobile-ads@17.4.0(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
+  '@seorilabs/app-mobile-kit@0.1.4(expo-file-system@58.0.15(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(expo-localization@58.0.5(expo@58.1.0)(react@19.3.0))(expo-sharing@58.0.24(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-splash-screen@58.0.15(expo@58.1.0)(typescript@6.0.3))(expo-sqlite@58.0.18(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-store-review@58.0.3(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)))(react-native-google-mobile-ads@17.4.0(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@seorilabs/app-core': 0.1.2
+      '@seorilabs/app-core': 0.1.4
       expo-file-system: 58.0.15(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))
       expo-localization: 58.0.5(expo@58.1.0)(react@19.3.0)
       expo-sharing: 58.0.24(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -3795,7 +3795,7 @@ snapshots:
       react-native: 0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)
       react-native-google-mobile-ads: 17.4.0(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
 
-  '@seorilabs/expo-release-plugin@0.1.2(@expo/config-plugins@58.0.14(typescript@6.0.3))':
+  '@seorilabs/expo-release-plugin@0.1.4(@expo/config-plugins@58.0.14(typescript@6.0.3))':
     dependencies:
       '@expo/config-plugins': 58.0.14(typescript@6.0.3)
 

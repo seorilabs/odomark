@@ -92,7 +92,7 @@ expense("e4", "demo-daily", 45, "parking", 36.0, "Downtown garage")
 expense("e5", "demo-wagon", 230, "insurance", 488.0)
 
 payload = {"schemaVersion": 1, "vehicles": vehicles, "fuel": fuel, "services": services, "expenses": expenses, "reminders": reminders,
-           "settings": {"selectedVehicleId": "demo-daily", "lastManualBackupIso": iso(today - timedelta(days=12))}}
+           "settings": {"selectedVehicleId": "demo-daily"}}
 envelope = {"schemaVersion": 1, "appSlug": "odomark", "exportedAtIso": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "payload": payload}
 Path(args.out).write_text(json.dumps(envelope, indent=2) + "\n", encoding="utf-8")
 print(f"{args.out}: {len(fuel)} fill-ups, {len(services)} services, {len(expenses)} costs, {len(reminders)} reminders")

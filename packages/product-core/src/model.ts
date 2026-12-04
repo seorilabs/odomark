@@ -86,7 +86,6 @@ export interface ReminderRule {
 
 export interface GarageSettings {
   selectedVehicleId: string | null;
-  lastManualBackupIso: IsoDate | null;
 }
 
 export interface GarageState {
@@ -107,7 +106,7 @@ export function createEmptyGarage(): GarageState {
     services: [],
     expenses: [],
     reminders: [],
-    settings: { selectedVehicleId: null, lastManualBackupIso: null },
+    settings: { selectedVehicleId: null },
   };
 }
 

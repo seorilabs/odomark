@@ -1,5 +1,5 @@
 import { tokenizeCsv } from "../csv";
-import type { FuelEntry, GarageState, IsoDate, Vehicle } from "../model";
+import type { ExpenseEntry, FuelEntry, GarageState, IsoDate, Vehicle } from "../model";
 import { convertDistance, convertVolume, roundTo } from "../units";
 import type { ImportFormat, ImportPreview } from "./common";
 import { isDrivvoCsv, parseDrivvoCsv } from "./drivvo";
@@ -38,11 +38,12 @@ const fuelKey = (e: Pick<FuelEntry, "dateIso" | "odometer" | "volume">) =>
   `${e.dateIso}|${Math.round(e.odometer)}|${Math.round(e.volume * 100)}`;
 const serviceKey = (e: { dateIso: IsoDate; odometer?: number; serviceTypeIds: string[]; cost?: number }) =>
   `${e.dateIso}|${e.odometer === undefined ? "" : Math.round(e.odometer)}|${[...e.serviceTypeIds].sort().join(",")}|${e.cost ?? ""}`;
-const expenseKey = (e: { dateIso: IsoDate; category: string; amount: number }) => `${e.dateIso}|${e.category}|${e.amount}`;
+const expenseKey = (e: Pick<ExpenseEntry, "dateIso" | "category" | "amount" | "note">) =>
+  JSON.stringify([e.dateIso, e.category, e.amount, e.note?.trim() ?? ""]);
 
 /**
  * Add a confirmed preview to the garage. Values are converted into the target vehicle's units,
- * and records that already exist (same date, odometer and amount) are skipped.
+ * and matching existing records are skipped without discarding distinct expenses.
  */
 export function mergeImport(
   state: GarageState,
@@ -80,7 +81,14 @@ export function mergeImport(
 
   const fuelKeys = new Set(state.fuel.filter((e) => e.vehicleId === car.id).map(fuelKey));
   const serviceKeys = new Set(state.services.filter((e) => e.vehicleId === car.id).map(serviceKey));
-  const expenseKeys = new Set(state.expenses.filter((e) => e.vehicleId === car.id).map(expenseKey));
+  // Without source IDs, match each incoming expense to at most one existing row.
+  // Two identical rows in a CSV can still represent two real payments.
+  const remainingExpenses = new Map<string, number>();
+  for (const entry of state.expenses) {
+    if (entry.vehicleId !== car.id) continue;
+    const key = expenseKey(entry);
+    remainingExpenses.set(key, (remainingExpenses.get(key) ?? 0) + 1);
+  }
   const fuel = [...state.fuel];
   const services = [...state.services];
   const expenses = [...state.expenses];
@@ -115,11 +123,12 @@ export function mergeImport(
   }
   for (const item of preview.expenses) {
     const key = expenseKey(item);
-    if (expenseKeys.has(key)) {
+    const remaining = remainingExpenses.get(key) ?? 0;
+    if (remaining > 0) {
+      remainingExpenses.set(key, remaining - 1);
       duplicates += 1;
       continue;
     }
-    expenseKeys.add(key);
     expenses.push({ ...item, vehicleId: car.id, id: newId() });
     added.expenses += 1;
   }

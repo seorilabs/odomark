@@ -9,6 +9,11 @@ on:
         type: string
         required: false
         default: ""
+      package_name:
+        description: "Google Play package ID. 비우면 com.seorilabs.odomark."
+        type: string
+        required: false
+        default: ""
       from_track:
         type: string
         required: false
@@ -29,6 +34,10 @@ on:
   workflow_call:
     inputs:
       release_tag:
+        type: string
+        required: false
+        default: ""
+      package_name:
         type: string
         required: false
         default: ""
@@ -63,6 +72,8 @@ jobs:
     uses: seorilabs/.github/.github/workflows/promote-google-play.yml@main
     with:
       release_tag: ${{ inputs.release_tag }}
+      # 중앙 승격 스크립트는 저장소 설정 파일을 읽지 않아 package name을 호출부가 넘겨야 한다.
+      package_name: ${{ inputs.package_name || 'com.seorilabs.odomark' }}
       from_track: ${{ inputs.from_track }}
       to_track: ${{ inputs.to_track }}
       release_status: ${{ inputs.release_status }}

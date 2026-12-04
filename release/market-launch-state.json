@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "app": {
+    "name": "Odomark",
+    "repo": "seorilabs/odomark",
+    "sourceRevision": "32c9759ffe5ffa11820b3b692ca9ce9a042bf3de"
+  },
+  "release": {
+    "version": "1.0.2",
+    "tag": "v1.0.2",
+    "objective": "public_live",
+    "countries": [
+      "177 selected countries/regions + Rest of the world (Play Console production country availability)"
+    ],
+    "rolloutMode": "full"
+  },
+  "deploymentApproval": {
+    "status": "approved",
+    "markets": [
+      "google_play"
+    ],
+    "objective": "public_live",
+    "approvedAt": "2026-12-02",
+    "evidence": [
+      "docs/design/2026-12-02-odomark-v1/approval.md (end point: Google Play public)",
+      "docs/design/2026-12-02-odomark-v1/test-plan.json release {markets: [google-play], until: public, rollout: 1}",
+      "Separate explicit user approval for scoped SM-N960N device QA via Play internal testing (android-device-4, 2026-12-04)."
+    ]
+  },
+  "commonGates": {
+    "candidate": {
+      "status": "pass",
+      "evidence": [
+        "Annotated tag v1.0.2 -> 32c9759ffe5ffa11820b3b692ca9ce9a042bf3de (version-name 1.0.2, android-version-code 3, source github-ledger).",
+        "GitHub Release https://github.com/seorilabs/odomark/releases/tag/v1.0.2 with release-notes.json and development-evidence.google-play before-build and before-release assets.",
+        "Package com.seorilabs.odomark, free with AdMob ads, 177 countries/regions + Rest of the world, full rollout, managed publishing off."
+      ],
+      "checkedAt": "2026-12-04T09:29:28Z",
+      "blocker": null
+    },
+    "quality": {
+      "status": "pass",
+      "evidence": [
+        "PR #6 https://github.com/seorilabs/odomark/pull/6 Static checks success (run 47289128726) before merge 2026-12-04T07:26:43Z.",
+        "Independent L3 RN Web regression l3-web-3 on exact SHA 32c9759: 17/17 scenarios passed (2026-12-04T07:32:53Z..07:59:15Z), archived at smb://nas1dual/Data/Backup/agent-artifacts/odomark/2026-12-04/32c9759/release-v1.0.2-evidence/l3-run-3.",
+        "Central verifier scripts/release/verify-development-evidence.mjs (seorilabs/.github 6d3531a) passed before-build and before-release for target google-play."
+      ],
+      "checkedAt": "2026-12-04T09:29:28Z",
+      "blocker": null
+    },
+    "production_dependencies": {
+      "status": "pass",
+      "evidence": [
+        "Offline-first app: local storage only, no backend server or required external API.",
+        "Privacy policy https://www.seorilabs.com/en/apps/odomark/privacy/ and support contact cs@seorilabs.com shown on the public Play listing.",
+        "Production AdMob Android app with 4 ad units (banner, interstitial, rewarded, app open) wired from app source and confirmed in the Play-signed APK; GDPR message 'Odomark Android GDPR' published 2026-12-04; https://www.seorilabs.com/app-ads.txt contains google.com, pub-9932778305312246, DIRECT, f08c47fec0942fa0.",
+        "AdMob app linked to Google Play com.seorilabs.odomark on 2026-12-04T09:27Z; app verification still pending (AdMob shows the pre-review name 'com.seorilabs.odomark (unreviewed)', ad serving limited until AdMob re-crawls the public listing)."
+      ],
+      "checkedAt": "2026-12-04T09:29:28Z",
+      "blocker": null
+    },
+    "observability": {
+      "status": "pass",
+      "evidence": [
+        "Zero-Firebase 90-day policy (AppFactory CLAUDE.md): crashes, ANR and installs per version in Play Console Android Vitals; ad requests, fill and revenue per ad unit in AdMob."
+      ],
+      "checkedAt": "2026-12-04T09:29:28Z",
+      "blocker": null
+    }
+  },
+  "markets": {
+    "google_play": {
+      "objective": "public_live",
+      "state": "live_smoke",
+      "identity": {
+        "applicationId": "com.seorilabs.odomark",
+        "version": "1.0.2",
+        "build": "3"
+      },
+      "gates": {
+        "candidate": {
+          "status": "pass",
+          "evidence": [
+            "Tag v1.0.2 / 32c9759, versionName 1.0.2, versionCode 3, targetSdk 36, minSdk 24; Seolee Apps developer account 5547060480954653351, Play app 4974475984294693658.",
+            "Play app signing certificate SHA-256 3fad95bbc1fc9c2bfbcf6544acc15cb55aaacad85f20a2ae399528bca172006c."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "artifact": {
+          "status": "pass",
+          "evidence": [
+            "Signed AAB built from tag v1.0.2 in Deploy Google Play run https://github.com/seorilabs/odomark/actions/runs/47294020055 (AAB sha256 e0f91a72ecb07e6cd8f306829b186842483879ae9c2011881b01dc3795678db4, configuration fingerprint 10da8a3af4b130ca61c82d9ddfa544421644e03fc97c864ee426cd4d98b97c30).",
+            "Play-generated APK for versionCode 3 contains the production AdMob app ID and 4 production ad units (full IDs kept out of public evidence)."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "upload": {
+          "status": "pass",
+          "evidence": [
+            "Run 47294020055 uploaded versionCode 3 to the internal track; Android Publisher tracks.list: internal name 1.0.2, versionCodes [3], status completed."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "processing": {
+          "status": "pass",
+          "evidence": [
+            "Play Console production release review step showed versionCode 3 (1.0.2) ready with no blocking errors; Play quick checks completed after submission and the change set was published.",
+            "Pre-launch report not used as a gate for this first production release."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "qa": {
+          "status": "pass",
+          "evidence": [
+            "Independent RN Web L3 regression l3-web-3 on 32c9759: 17/17 passed (smb://nas1dual/Data/Backup/agent-artifacts/odomark/2026-12-04/32c9759/release-v1.0.2-evidence/l3-run-3).",
+            "Approved scoped device run android-device-4 on SM-N960N (Android 10, API 29), installed as a Google Play internal testing update (installer com.android.vending, versionCode 3), started 2026-12-04T08:21:58Z: 11/11 features passed, 0 crashes, 0 ANRs, the 3 android-device-3 defects confirmed fixed (smb://nas1dual/Data/Backup/agent-artifacts/odomark/2026-12-04/32c9759/release-v1.0.2-device-run-4/device-run-4)."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "metadata": {
+          "status": "pass",
+          "evidence": [
+            "15 store listing languages (en-US default) published in the change set; phone, 7-inch and 10-inch screenshots updated to v1.0.2 screens (PR #7 https://github.com/seorilabs/odomark/pull/7).",
+            "Release notes in 4 languages (en-US, ko-KR, ja-JP, zh-CN) on production v1.0.2."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "policy": {
+          "status": "pass",
+          "evidence": [
+            "Submitted change set included content rating questionnaire, target audience 18+, privacy policy URL, ads declaration, data safety, health apps declaration, app-level seller status, category Auto & Vehicles; app access, advertising ID, government app and financial features declarations recorded.",
+            "Public listing shows 'Contains ads' and rating 'Everyone'."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "submission": {
+          "status": "pass",
+          "evidence": [
+            "Draft production release v1.0.2 (versionCode 3) created by Promote Google Play run https://github.com/seorilabs/odomark/actions/runs/47302816402 (release_status=draft, required for a never-reviewed app); countries saved in Console.",
+            "Publishing overview: 27 changes sent for review; submission ID 1 submitted 2026-12-04 18:08 KST (09:08Z) for Production, Store listing, App content, Store settings."
+          ],
+          "checkedAt": "2026-12-04T09:09:00Z",
+          "blocker": null
+        },
+        "approval": {
+          "status": "pass",
+          "evidence": [
+            "Submission activity: submission ID 1 status '출시됨' (released); inbox message 'Odomark: Car Maintenance Log, 12월 4일: 앱 업데이트가 게시되었습니다'."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "release": {
+          "status": "pass",
+          "evidence": [
+            "Managed publishing off, so the approved change set published automatically.",
+            "Android Publisher tracks.list: production name v1.0.2, versionCodes [3], status completed, userFraction null (full rollout); countryAvailability: 177 countries + restOfWorld true."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        },
+        "live_smoke": {
+          "status": "pass",
+          "evidence": [
+            "Public listing https://play.google.com/store/apps/details?id=com.seorilabs.odomark returned 200 with title 'Odomark: Car Maintenance Log' for gl=US, KR, DE, JP, BR, IN, GB; hl=ko shows '오도마크: 차량 정비·주유 기록'; listing shows version 1.0.2, developer Seori Apps, Contains ads.",
+            "Public-channel install and native runtime on a device were not run for the public release: no device approval for this step. The same versionCode 3 binary was verified on device through Play internal testing (android-device-4)."
+          ],
+          "checkedAt": "2026-12-04T09:29:28Z",
+          "blocker": null
+        }
+      }
+    }
+  }
+}

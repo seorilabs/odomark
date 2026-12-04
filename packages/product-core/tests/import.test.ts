@@ -274,6 +274,52 @@ describe("merge", () => {
   });
 });
 
+describe("expense CSV reimports", () => {
+  const today = "2026-12-02";
+  const newCar = { kind: "new", name: "Roadster", currency: "USD" } as const;
+  const parkingCsv = (notes: string[]) => [
+    "##Expense",
+    "Odometer (km),Date,Cost,Type,Notes",
+    ...notes.map((note) => `20000,2026-12-02,5,Parking,${note}`),
+  ].join("\n");
+
+  it("keeps two same-day, same-price payments at different garages", () => {
+    const preview = parseDrivvoCsv(parkingCsv(["Station garage", "Market garage"]));
+    expect(preview.expenses.map((expense) => expense.note)).toEqual(["Station garage", "Market garage"]);
+    const first = mergeImport(createEmptyGarage(), preview, newCar, newId, today);
+    const existingCar = { kind: "existing", vehicleId: first.vehicleId } as const;
+    expect(first.added.expenses).toBe(2);
+    expect(first.duplicates).toBe(0);
+    expect(first.state.expenses.map((expense) => expense.note)).toEqual(["Station garage", "Market garage"]);
+
+    const again = mergeImport(first.state, preview, existingCar, newId, today);
+    expect(again.added.expenses).toBe(0);
+    expect(again.duplicates).toBe(2);
+    expect(again.state.expenses).toEqual(first.state.expenses);
+
+    const partial = { ...first.state, expenses: first.state.expenses.slice(1) };
+    const filled = mergeImport(partial, preview, existingCar, newId, today);
+    expect(filled.added.expenses).toBe(1);
+    expect(filled.duplicates).toBe(1);
+    expect(filled.state.expenses.map((expense) => expense.note)).toEqual(["Market garage", "Station garage"]);
+  });
+
+  it("preserves repeat payments without notes and matches existing quantities per vehicle", () => {
+    const preview = parseDrivvoCsv(parkingCsv(["", ""]));
+    const first = mergeImport(createEmptyGarage(), preview, newCar, newId, today);
+    expect(first.added.expenses).toBe(2);
+
+    const other = mergeImport(first.state, preview, { ...newCar, name: "Van" }, newId, today);
+    expect(other.added.expenses).toBe(2);
+    const oneMissing = { ...other.state, expenses: other.state.expenses.slice(1) };
+    const target = { kind: "existing", vehicleId: first.vehicleId } as const;
+    const filled = mergeImport(oneMissing, preview, target, newId, today);
+    expect(filled.added.expenses).toBe(1);
+    expect(filled.duplicates).toBe(1);
+    expect(mergeImport(filled.state, preview, target, newId, today).added.expenses).toBe(0);
+  });
+});
+
 describe("reading dates and delimiters in an unknown CSV", () => {
   const csv = (dates: string[]) => ["Date,Km,Litres", ...dates.map((d, i) => `${d},${1000 + i * 400},40`)].join("\n");
   const suggest = (text: string, ambiguous: "dmy" | "mdy") => {

@@ -2,6 +2,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import { beforeSystemUi } from "./runtime";
 
 export interface PickedFile {
   name: string;
@@ -10,6 +11,7 @@ export interface PickedFile {
 
 /** Let the user choose a CSV or JSON file. Returns null when they cancel. */
 export async function pickTextFile(kind: "csv" | "json"): Promise<PickedFile | null> {
+  beforeSystemUi();
   const result = await DocumentPicker.getDocumentAsync({
     type: kind === "json" ? ["application/json", "text/plain", "*/*"] : ["text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "*/*"],
     copyToCacheDirectory: true,
@@ -29,6 +31,7 @@ export async function shareTextFile(name: string, content: string, mimeType: str
   file.create();
   file.write(content);
   if (!(await Sharing.isAvailableAsync())) return false;
+  beforeSystemUi();
   await Sharing.shareAsync(file.uri, { mimeType, dialogTitle, UTI: mimeType === "application/json" ? "public.json" : "public.comma-separated-values-text" });
   return true;
 }
@@ -40,6 +43,7 @@ export async function sharePdfFromHtml(name: string, html: string, dialogTitle: 
   if (target.exists) target.delete();
   new File(uri).move(target);
   if (!(await Sharing.isAvailableAsync())) return false;
+  beforeSystemUi();
   await Sharing.shareAsync(target.uri, { mimeType: "application/pdf", dialogTitle, UTI: "com.adobe.pdf" });
   return true;
 }

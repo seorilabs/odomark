@@ -107,6 +107,16 @@ describe("storage and backup", () => {
     expect(parseGarageBackup("nope")).toMatchObject({ ok: false });
   });
 
+  it("restores data saved by v1.0.1, which still carried a last-backup date, without that date", () => {
+    const legacySettings = { ...state.settings, lastManualBackupIso: "2026-11-21" };
+    const envelope = JSON.parse(serializeGarageBackup(state, 1_765_000_000_000)) as { payload: { settings: unknown } };
+    envelope.payload.settings = legacySettings;
+    expect(parseGarageBackup(JSON.stringify(envelope))).toEqual({ ok: true, state });
+    expect(serializeGarageBackup(state, 1_765_000_000_000)).not.toContain("lastManualBackupIso");
+    const stored = JSON.stringify({ ...JSON.parse(serializeGarage(state)), settings: legacySettings });
+    expect(deserializeGarage(stored)).toEqual({ ok: true, state });
+  });
+
   it("rejects records that are not the right shape instead of loading them", () => {
     const json = serializeGarageBackup(state, 1_765_000_000_000);
     const edit = (change: (payload: Record<string, unknown[]>) => void) => {

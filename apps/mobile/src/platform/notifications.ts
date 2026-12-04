@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import type { PlannedNotification } from "@seorilabs/product-core";
+import { beforeSystemUi } from "./runtime";
 
 export type NotificationPermission = "granted" | "denied" | "undetermined";
 
@@ -30,6 +31,7 @@ export async function getNotificationPermission(): Promise<NotificationPermissio
 /** Shows the system prompt. Android 13+ needs the channel to exist before asking. */
 export async function requestNotificationPermission(channelName: string): Promise<NotificationPermission> {
   await ensureChannel(channelName);
+  beforeSystemUi();
   const { status } = await Notifications.requestPermissionsAsync();
   return status === "granted" ? "granted" : status === "denied" ? "denied" : "undetermined";
 }

@@ -6,6 +6,7 @@ import { useFeedback } from "../components/Feedback";
 import { Card, Divider, ListRow, ScreenTitle, SectionLabel } from "../components/ui";
 import { pickTextFile, sharePdfFromHtml, shareTextFile } from "../platform/files";
 import { cancelAllReminderNotifications } from "../platform/notifications";
+import { beforeSystemUi } from "../platform/runtime";
 import { useApp } from "../state/AppContext";
 import { serviceTypeLabel, vehicleSubtitle } from "../state/format";
 import { SPACE, TYPE, usePalette } from "../theme/tokens";
@@ -30,7 +31,6 @@ export function SettingsScreen() {
   const [busy, setBusy] = useState(false);
 
   const vehicles = state.vehicles.filter((v) => !v.archived);
-  const lastBackup = state.settings.lastManualBackupIso;
 
   async function guarded(task: () => Promise<void>) {
     if (busy) return;
@@ -47,10 +47,10 @@ export function SettingsScreen() {
 
   const backup = () =>
     guarded(async () => {
-      // The file records its own date, so restoring it shows when the backup was made.
-      const json = serializeGarageBackup({ ...state, settings: { ...state.settings, lastManualBackupIso: today } }, Date.now());
-      const shared = await shareTextFile(`odomark-backup-${today}.json`, json, "application/json", t("settings.backup"));
-      if (shared && (await save((s) => ({ ...s, settings: { ...s.settings, lastManualBackupIso: today } })))) toast(t("settings.backupSaved"));
+      // People choose where the file goes in the share sheet. Android does not say whether it was
+      // saved, so the app keeps no "last backup" record that a cancelled sheet could make untrue.
+      const json = serializeGarageBackup(state, Date.now());
+      if (await shareTextFile(`odomark-backup-${today}.json`, json, "application/json", t("settings.backup"))) toast(t("settings.backupSaved"));
     });
 
   const restore = () =>
@@ -158,7 +158,7 @@ export function SettingsScreen() {
           <ListRow
             icon="export"
             title={t("settings.backup")}
-            subtitle={lastBackup ? t("settings.lastBackup", { date: fmt.date(lastBackup) }) : t("settings.neverBackedUp")}
+            subtitle={t("settings.backupHint")}
             onPress={backup}
             testID="settings-backup"
           />
@@ -194,7 +194,10 @@ export function SettingsScreen() {
               <Divider />
             </>
           ) : null}
-          <ListRow title={t("settings.policy")} onPress={() => void Linking.openURL(privacyPolicyUrl(fmt.locale))} testID="settings-policy" />
+          <ListRow title={t("settings.policy")} onPress={() => {
+              beforeSystemUi();
+              void Linking.openURL(privacyPolicyUrl(fmt.locale));
+            }} testID="settings-policy" />
           <Divider />
           <ListRow icon="trash" title={t("settings.deleteAll")} onPress={deleteAll} tone={p.danger} testID="settings-delete-all" />
         </Card>

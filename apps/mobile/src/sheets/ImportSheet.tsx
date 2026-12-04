@@ -5,6 +5,7 @@ import {
   DISTANCE_UNITS,
   ECONOMY_UNITS,
   VOLUME_UNITS,
+  createEmptyGarage,
   detectImportFormat,
   listDrivvoVehicles,
   mergeImport,
@@ -61,11 +62,15 @@ export function ImportSheet() {
   const defaults = useMemo(() => regionDefaults(region), [region]);
   const [currency, setCurrency] = useState(vehicle?.currency ?? defaults.currency);
   const vehicles = state.vehicles.filter((v) => !v.archived);
-  // A dry run against the chosen vehicle, so the button counts only records that are new there.
+  // Use the same duplicate rules for the preview and the saved import.
   const duplicates = useMemo(() => {
-    if (!preview || !units || target === "new") return 0;
+    if (!preview || !units) return 0;
     const adjusted: ImportPreview = { ...preview, vehicle: { ...preview.vehicle, ...units } };
-    return mergeImport(state, adjusted, { kind: "existing", vehicleId: target }, () => "", today).duplicates;
+    const destination = target === "new"
+      ? { kind: "new", name: "", currency: "" } as const
+      : { kind: "existing", vehicleId: target } as const;
+    const source = target === "new" ? createEmptyGarage() : state;
+    return mergeImport(source, adjusted, destination, () => "", today).duplicates;
   }, [preview, units, target, state, today]);
 
   function showPreview(next: ImportPreview, fileName: string) {
